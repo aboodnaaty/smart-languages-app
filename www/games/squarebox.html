@@ -47,7 +47,6 @@ body{background:#5a1024}
   <div class="tip" id="tip"></div>
   <div id="sam" hidden>
     <h2>🎄 Be Sam!</h2>
-    <img id="sImg" alt="Alexa calls Sam at 6 AM">
     <div class="bub"><small>ALEXA</small><span id="sA"></span></div>
     <div class="bub s"><small>SAM (you)</small><span id="sS"></span></div>
     <div id="sOpts"></div>
@@ -101,7 +100,7 @@ function answer(k){if(busy||!G.running)return;busy=true;cancelAnimationFrame(raf
   G.tip(tip,(k?'':'⏰ '+TX[G.lang][1]+' ')+why());G.oops([['sb'+(qi+1),plain(q[0])]]);
   if(!G.wrong())setTimeout(round,3400)}}
 $('#bS').onclick=()=>answer('S');$('#bO').onclick=()=>answer('O');
-function samRound(){busy=false;const s=SAM[samI],box=$('#sam');$('#sImg').src='img/ep5_'+s[0]+'.jpg';
+function samRound(){busy=false;const s=SAM[samI],box=$('#sam');
  $('#sA').textContent=s[1];$('#sS').innerHTML=G.esc(s[2]).replace('___','<span class="pr">___</span>');
  const st=$('#sTip');st.textContent=TX[G.lang][5];st.dir=G.dir();box.hidden=false;$('#fill').style.width='100%';
  G.say([['ep5_L'+s[0],s[1]]]);

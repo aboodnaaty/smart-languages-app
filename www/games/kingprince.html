@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>King or Prince</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+body{background:#3c1642}
+#game{background:radial-gradient(120% 70% at 50% 0%,#6a2c70,#3c1642 70%)}
+#field{position:relative;flex:1;overflow:hidden}
+#card{position:absolute;left:50%;top:0;width:min(86%,360px);transform:translateX(-50%);background:#fff;border-radius:18px;padding:12px 14px;text-align:center;font-size:clamp(20px,5.6vw,25px);font-weight:700;color:#14213d;box-shadow:0 8px 0 #0004;border:4px solid #ffc94a}
+#card b{color:#c1121f}
+#card.ok{border-color:#2bb673;background:#e9fbf1}#card.no{border-color:#e63946;background:#ffe9eb}
+#floor{position:absolute;left:0;right:0;bottom:0;height:10px;background:#ffc94a66}
+#rule{display:flex;gap:10px;padding:0 12px;color:#fff;font-size:14px;text-align:center}
+#rule div{flex:1;background:#ffffff14;border-radius:12px;padding:6px}
+#btns{display:flex;gap:12px;padding:10px 12px 16px}
+#btns button{flex:1;min-height:92px;border-radius:20px;font-size:22px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#bK{background:#ffc94a;box-shadow:0 6px 0 #c98f10}#bP{background:#7bd88f;box-shadow:0 6px 0 #3f9d55}
+#btns span{font-size:34px;line-height:1}
+#btns small{font-size:13px;font-weight:600}
+</style></head>
+<body>
+<div id="game" class="dark">
+  <div class="card"><small>The King & Prince rule 👑🤴</small><div class="big-t" style="font-size:19px" id="ttl">Tap before the card lands!</div></div>
+  <div id="field"><div id="card"></div><div id="floor"></div></div>
+  <div class="tip" id="tip"></div>
+  <div id="rule"><div>👑 I · you · we · they</div><div>🤴 he · she · it (1 👤)</div></div>
+  <div id="btns"><button id="bK"><span>👑</span><b id="kW">have</b><small>KING</small></button><button id="bP"><span>🤴</span><b id="pW">has</b><small>PRINCE</small></button></div>
+</div>
+<script src="common.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+// From the "Have got or Has got?" episode and its Shorts (the King & Prince rule). k = king (have), p = prince (has)
+const Q=[["I ___ got so much work today.",'k'],["My friend ___ got an idea!",'p'],["___ you got a better idea?",'k'],["___ your friend got time for coffee?",'p'],
+ ["We ___ got a plan!",'k'],["___ you got a cat?",'k'],["They ___ got free time.",'k'],["She ___ got two stitches.",'p'],["The café ___ got a nice view.",'p'],
+ ["___ she got a name?",'p'],["You ___ got coffee at home.",'k'],["___ your friend got time for coffee with you?",'p'],["Alex and Sam ___ got a plan.",'k'],["___ you got time for coffee with me?",'k'],
+ ["My student ___ got a bandage.",'p'],["___ she got the tickets?",'p'],["He ___ got an idea.",'p'],["I ___ got a better idea: coffee!",'k'],
+ ["Mimi ___ got a boyfriend.",'p'],["My friends ___ got time for coffee.",'k']];
+const TIP={ru:{k:'👑 Король: I, you, we, they (и много людей) → have got',p:'🤴 Принц: he, she, it (один человек или предмет) → has got',miss:'Карточка упала! '},
+ ar:{k:'👑 الملك: I, you, we, they (وأكتر من واحد) ← have got',p:'🤴 الأمير: he, she, it (واحد بس) ← has got',miss:'الكارت وقع! '},
+ en:{k:'👑 King: I, you, we, they (and more than one) → have got',p:'🤴 Prince: he, she, it (just one) → has got',miss:'The card landed! '}};
+let deck=[],qi,q,y=0,last=0,busy=true;const card=$('#card'),field=$('#field'),tip=$('#tip');
+const word=()=>{const w=q[1]==='k'?'have':'has';return q[0].startsWith('___')?w[0].toUpperCase()+w.slice(1):w};
+const full=()=>q[0].replace('___',word()),key=()=>'kp'+(qi+1);
+function round(){if(!G.running)return;if(!deck.length)deck=G.shuffle(Q.map((_,i)=>i));qi=deck.pop();q=Q[qi];y=-10;
+ card.className='';card.innerHTML=G.esc(q[0]).replace('___','<b>___</b>');card.style.top=y+'px';G.tip(tip,'');busy=false}
+function answer(k){if(busy||!G.running)return;busy=true;card.innerHTML=G.esc(q[0]).replace('___','<b>'+word()+'</b>');
+ if(k===q[1]){card.classList.add('ok');const fast=Math.max(0,1-y/(field.clientHeight-card.offsetHeight));G.right(10+Math.round(fast*10));G.praise([[key(),full()]]);setTimeout(round,1600)}
+ else lose('')}
+function lose(pre){card.classList.add('no');G.tip(tip,pre+TIP[G.lang][q[1]]);G.oops([[key(),full()]]);if(!G.wrong())setTimeout(round,3400)}
+function loop(t){if(!G.running)return;requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);last=t;if(busy)return;
+ y+=(26+Math.min(G.done,30)*3)*dt;card.style.top=y+'px';
+ if(y>field.clientHeight-card.offsetHeight-10){busy=true;card.innerHTML=G.esc(q[0]).replace('___','<b>'+word()+'</b>');lose(TIP[G.lang].miss)}}
+$('#bK').onclick=()=>answer('k');$('#bP').onclick=()=>answer('p');
+G.init({key:'kingprince',title:'King or',accent:'Prince?',emoji:'👑',sub:'Episode: Have got or Has got?',lives:3,
+ how:{ru:'Правило Короля и Принца из нашего выпуска! Король 👑 — have got (I, you, we, they). Принц 🤴 — has got (he, she, it). Нажми, пока карточка не упала!',ar:'قاعدة الملك والأمير من حلقتنا! الملك 👑 ← have got (I, you, we, they). الأمير 🤴 ← has got (he, she, it). دوس قبل ما الكارت يقع!',en:'The King & Prince rule from our episode! King 👑 → have got (I, you, we, they). Prince 🤴 → has got (he, she, it). Tap before the card lands!'},
+ audio:Q.map((_,i)=>'kp'+(i+1)),start(){deck=[];round();last=performance.now();requestAnimationFrame(loop)}});
+}
+</script>
+</body></html>

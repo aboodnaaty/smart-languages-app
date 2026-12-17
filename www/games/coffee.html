@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Coffee Chat</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+body{background:#6f4e37}
+#game{background:linear-gradient(#a47551,#6f4e37)}
+#chat{flex:1;overflow:auto;padding:8px 12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:84%;padding:9px 13px;border-radius:16px;font-size:18px;font-weight:600;line-height:1.3;animation:in .3s;box-shadow:0 3px 0 #0002}
+.msg small{display:block;font-size:12px;font-weight:700;opacity:.7;margin-bottom:2px}
+.msg.a{align-self:flex-start;background:#ffe8a3;color:#14213d;border-bottom-left-radius:4px}
+.msg.s{align-self:flex-end;background:#c9f5dc;color:#14213d;border-bottom-right-radius:4px}
+.msg.q{outline:3px dashed #ffc94a;outline-offset:2px}
+.msg .hint{display:block;font-size:14px;font-weight:600;color:#5b6b8c;margin-top:3px}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.opts{grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 12px 14px}
+.opt{font-size:17px;min-height:50px}
+#who{color:#fff;text-align:center;font-weight:700;margin:4px 12px 0}
+</style></head>
+<body>
+<div id="game" class="dark">
+  <div class="card"><small>Have got · Has got ☕</small><div class="big-t" id="ttl">Alex & Sam at the café</div></div>
+  <div id="chat"></div>
+  <div id="who"></div>
+  <div class="opts" id="opts"></div>
+  <div class="tip" id="tip"></div>
+</div>
+<script src="common.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+// The dialogue from the "Have got or Has got?" episode. Lines with choices are the player's turn. [who, line, wrong versions, ru, ar]
+const D=[['ALEX',"I've got so much work today.",['I has got so much work today.','I am got so much work today.'],'У меня сегодня так много работы.','عندي شغل كتير النهارده.'],
+ ['SAM',"Me too. I haven't got any free time.",["Me too. I hasn't got any free time.","Me too. I don't have got any free time."],'Я тоже. У меня нет свободного времени.','وأنا كمان. ما عنديش أي وقت فاضي.'],
+ ['ALEX','But my friend has got an idea!',['But my friend have got an idea!','But my friend got has an idea!'],'Но у моей подруги есть идея!','بس صاحبتي عندها فكرة!'],
+ ['SAM',"Great! What's the idea?",null],
+ ['ALEX',"Hmm… I don't remember it.",null],
+ ['SAM','Oh, come on! Have you got a better idea?',['Oh, come on! You have got a better idea?','Oh, come on! Has you got a better idea?'],'Ну давай! У тебя есть идея получше?','يلا بقى! عندك فكرة أحسن؟'],
+ ['ALEX','Yes, I have: coffee!',['Yes, I has: coffee!','Yes, I am: coffee!'],'Да, есть: кофе!','أيوه، عندي: قهوة!'],
+ ['SAM','Coffee? Has your friend got time for coffee?',['Coffee? Have your friend got time for coffee?','Coffee? Does your friend got time for coffee?'],'Кофе? У твоей подруги есть время на кофе?','قهوة؟ صاحبتك عندها وقت للقهوة؟'],
+ ['ALEX',"No, she hasn't. But we have!",["No, she haven't. But we have!","No, she doesn't. But we have!"],'Нет. Но у нас есть!','لأ، ما عندهاش. بس إحنا عندنا!'],
+ ['SAM',"Perfect! We've got a plan!",["Perfect! We's got a plan!",'Perfect! We has got a plan!'],'Отлично! У нас есть план!','تمام! عندنا خطة!']];
+const TX={ru:['Что говорит','Выбери правильную фразу'],ar:['بيقول إيه','اختار الجملة الصح'],en:['What does','Choose the right line']};
+const TIP={ru:"I / you / we / they → have got · he / she / it → has got · Нет: haven't / hasn't · Вопрос: Have / Has … got?",
+ ar:"I / you / we / they ← have got · he / she / it ← has got · النفي: haven't / hasn't · السؤال: Have / Has … got؟",
+ en:"I / you / we / they → have got · he / she / it → has got · Negative: haven't / hasn't · Question: Have / Has … got?"};
+let i,busy;const chat=$('#chat'),tip=$('#tip'),opts=$('#opts');
+const key=k=>'cf'+(k+1);
+function add(d,cls,txt){const m=document.createElement('div');m.className='msg '+(d[0]==='ALEX'?'a':'s')+(cls?' '+cls:'');m.innerHTML=`<small>${d[0]}</small><span>${G.esc(txt)}</span>`;chat.appendChild(m);chat.scrollTop=chat.scrollHeight;return m}
+function step(){if(!G.running)return;busy=false;opts.innerHTML='';G.tip(tip,'');$('#who').textContent='';
+ if(i>=D.length){G.score+=G.lives*20;G.hud();return setTimeout(()=>G.end(true),1200)}
+ const d=D[i];
+ if(!d[2]){add(d,'',d[1]);G.say([[key(i),d[1]]]);i++;return setTimeout(step,2200)}
+ const m=add(d,'q','…');const h=document.createElement('span');h.className='hint';h.dir=G.dir();h.textContent=G.lang==='ar'?d[4]:d[3];m.appendChild(h);
+ $('#who').textContent=`${TX[G.lang][0]} ${d[0]}? ${TX[G.lang][1]}`;$('#who').dir=G.dir();
+ G.shuffle([d[1],...d[2]]).forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>pick(b,o,m);opts.appendChild(b)})}
+function pick(b,o,m){if(busy||!G.running)return;busy=true;const d=D[i];m.querySelector('span').textContent=d[1];m.classList.remove('q');
+ if(o===d[1]){b.classList.add('ok');G.right(15);G.praise([[key(i),d[1]]]);i++;setTimeout(step,2400)}
+ else{b.classList.add('no');[...opts.children].find(x=>x.textContent===d[1]).classList.add('ok');G.tip(tip,TIP[G.lang]);G.oops([[key(i),d[1]]]);i++;if(!G.wrong())setTimeout(step,4200)}}
+G.init({key:'coffee',title:'Coffee',accent:'Chat',emoji:'☕',sub:'Episode: Have got or Has got?',lives:3,cert:'Coffee Chat Star ☕',levelText:()=>Math.min((i||0)+1,D.length)+' / '+D.length,
+ how:{ru:'Диалог Алекс и Сэма из нашего выпуска про have got. Когда твоя очередь, выбери правильную фразу!',ar:'حوار أليكس وسام من حلقتنا عن have got. لما ييجي دورك، اختار الجملة الصح!',en:'The Alex and Sam dialogue from our have got episode. When it is your turn, choose the right line!'},
+ audio:D.map((_,k)=>key(k)),start(){i=0;chat.innerHTML='';step()}});
+}
+</script>
+</body></html>

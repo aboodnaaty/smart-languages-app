@@ -39,16 +39,16 @@ body{background:#1b1035}
 const $=s=>document.querySelector(s);
 // [question, answer, wrong answers, full sentence to say]
 const W='Which is correct?';
-const Q=[['Call ___! (Sam)','him',['he','his'],'Call him!'],['___ is my sister.','She',['Her','Hers'],'She is my sister.'],['Look at ___! (Tom and Anna)','them',['they','their'],'Look at them!'],
+const Q=[['Look! Natalia is ___ Arabic coffee.','drinking',['drinks','drink'],'Look! Natalia is drinking Arabic coffee.'],['My wallet ___ shopping!','hates',['hate','hating'],'My wallet hates shopping!'],
+ ['Oh! My ___ hurt.','feet',['foots','feets'],'Oh! My feet hurt.'],["Let's discuss ___.",'it',['about it','for it'],"Let's discuss it."],['The boats ___ crossing the water.','are',['is','am'],'The boats are crossing the water.'],['Call ___! (Sam)','him',['he','his'],'Call him!'],['___ is my sister.','She',['Her','Hers'],'She is my sister.'],['Look at ___! (Tom and Anna)','them',['they','their'],'Look at them!'],
  ['This gift is for ___. (I)','me',['I','my'],'This gift is for me.'],['___ love pizza. (we)','We',['Us','Our'],'We love pizza.'],
  ['one child, two ___','children',['childs','childrens'],'one child, two children'],['one foot, two ___','feet',['foots','feets'],'one foot, two feet'],
- ['one baby, two ___','babies',['babys','babyes'],'one baby, two babies'],['one box, two ___','boxes',['boxs','boxies'],'one box, two boxes'],['one mouse, two ___','mice',['mouses','mices'],'one mouse, two mice'],
  ['I ___ hungry.','am',['is','are'],'I am hungry.'],['They ___ at home.','are',['is','am'],'They are at home.'],['She ___ a teacher.','is',['are','am'],'She is a teacher.'],
  ['___ you like tea?','Do',['Does','Are'],'Do you like tea?'],['___ he speak English?','Does',['Do','Is'],'Does he speak English?'],["She ___ like milk.","doesn't",["don't","isn't"],"She doesn't like milk."],
  ['Look! It ___ raining.','is',['are','am'],'Look! It is raining.'],['We are ___ TV now.','watching',['watch','watches'],'We are watching TV now.'],
  ['He ___ got a car.','has',['have','is'],'He has got a car.'],['I ___ got two brothers.','have',['has','am'],'I have got two brothers.'],
  [W,'Where do you live?',['Where you do live?','Where live you?'],'Where do you live?'],[W,'She works every day.',['She every day works.','Works she every day.'],'She works every day.'],
- [W,'Do you like coffee?',['You do like coffee?','Like you coffee?'],'Do you like coffee?'],['He can ___.','swim',['swims','swimming'],'He can swim.'],['This is ___ egg.','an',['a','two'],'This is an egg.']];
+ [W,'Do you like coffee?',['You do like coffee?','Like you coffee?'],'Do you like coffee?'],];
 const BOSSES=[['Grammar Boss',6,'#6a4c93'],['Mega Boss',9,'#c1121f'],['King Boss',12,'#1d4e89']];
 let deck=[],qi,bi,hp,busy;const tip=$('#tip'),opts=$('#opts');
 const sayQ=()=>[['k'+(qi+1),Q[qi][3]]];

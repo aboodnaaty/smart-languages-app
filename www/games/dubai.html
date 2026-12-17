@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dubai Now</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+body{background:#f4a259}
+#game{background:linear-gradient(#ffd6a5,#f4a259 55%,#e76f51)}
+#scene{position:relative;margin:0 12px;border-radius:18px;overflow:hidden;height:min(30vh,200px);border:4px solid #fff;box-shadow:0 6px 0 #0003;background:linear-gradient(160deg,#ffd6a5,#48cae4);display:grid;place-items:center}
+#scene img{width:100%;height:100%;object-fit:cover}
+#scene .emo{font-size:clamp(64px,20vw,96px);letter-spacing:6px}
+#scene .tag{position:absolute;top:8px;inset-inline-start:8px;background:#14213dcc;color:#ffc94a;font-weight:700;font-size:12px;padding:4px 10px;border-radius:99px}
+#ask{text-align:center;font-weight:700;font-size:20px;margin:10px 12px 4px;color:#14213d}
+#line{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:52px;margin:6px 12px;padding:8px;border-radius:16px;background:#ffffffb0}
+#line span{background:#1d4e89;color:#fff;font-weight:700;font-size:19px;padding:8px 12px;border-radius:12px;animation:in .25s}
+#line span.v{background:#e63946}
+@keyframes in{from{transform:scale(.6);opacity:0}}
+#chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:8px 12px}
+.chip{background:#fff;font-size:21px;font-weight:700;padding:10px 16px;min-height:52px;box-shadow:0 5px 0 #0002}
+.chip.show{background:#c9f5dc}
+#bar{display:flex;gap:10px;padding:4px 12px 12px}#bar button{flex:1;background:#ffffffb0}
+</style></head>
+<body>
+<div id="game">
+  <div id="scene"></div>
+  <div id="ask"></div>
+  <div id="line" dir="ltr"></div>
+  <div id="chips" dir="ltr"></div>
+  <div class="tip" id="tip"></div>
+  <div id="bar"><button id="listen">🔊 Listen</button><button id="redo">↺ Start again</button></div>
+</div>
+<script src="common.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+// From the episode "Dubai in Present Continuous": [sentence, photo or emojis, question]
+const Q=[["She is drinking Arabic coffee.",'@dubai_coffee1','What is Natalia doing?'],["Now we are in Al Seef.",'@dubai_alseef','Where are we?'],
+ ["The sun is rising.",'@dubai_sunset','What is the sun doing?'],["She isn't drinking tea.",'@dubai_coffee2','Is she drinking tea?'],
+ ["She is swimming with a dolphin.",'🐬🏊‍♀️','What is she doing?'],["Natalia and her friends are walking on the dunes.",'🏜️🚶‍♀️🚶','What are they doing?'],
+ ["Her yellow scarf is flying.",'🧣💨','What is her scarf doing?'],["She is dancing!",'💃🏜️','And now… what is she doing?'],
+ ["She is walking in Miracle Garden.",'🌸🌷🌼','Where is she walking?'],["She is taking photos of the mountains.",'📸⛰️','What is she taking photos of?'],
+ ["The boats are crossing the water.",'⛵🌊','What are the boats doing?'],["The lights are shining.",'🌃✨','Night in Dubai…'],
+ ["Is she swimming with a dolphin?",'🐬❓','Ask a question!'],["She is going down the stairs.",'🪜⬇️','Where is she going?'],
+ ["Every day, Natalia teaches English.",'@dubai_smile','Every day…']];
+const TIP={ru:'Сейчас: am / is / are + глагол-ing. Вопрос: Is / Are + кто? + глагол-ing?',ar:'الآن: am / is / are + الفعل + ing. السؤال: Is / Are + مين؟ + الفعل + ing؟',en:'Right now: am / is / are + verb-ing. Question: Is / Are + who + verb-ing?'};
+const TX={ru:'Собери предложение',ar:'رتّب الجملة',en:'Build the sentence'};
+let deck=[],qi,words,next,busy=false;const tip=$('#tip');
+const sen=()=>Q[qi][0],key=()=>'dn'+(qi+1);
+function round(){busy=false;if(!deck.length)deck=G.shuffle(Q.map((_,i)=>i));qi=deck.pop();const[s,p,a]=Q[qi];
+ words=s.split(' ');next=0;G.tip(tip,'');
+ $('#scene').innerHTML=(p[0]==='@'?`<img src="img/${p.slice(1)}.jpg" alt="">`:`<span class="emo">${p}</span>`)+`<span class="tag">🌴 Dubai · Present Continuous</span>`;
+ $('#ask').innerHTML=`${G.esc(a)} <small style="display:block;font-size:14px;color:#5b3a1a" dir="${G.dir()}">${TX[G.lang]}</small>`;
+ $('#line').innerHTML='';let order=words.map((_,i)=>i);do G.shuffle(order);while(order.length>1&&order.every((v,i)=>v===i));
+ $('#chips').innerHTML='';order.forEach(i=>{const b=document.createElement('button');b.className='chip';b.textContent=words[i];b.onclick=()=>pick(b);$('#chips').appendChild(b)})}
+function pick(b){if(busy||!G.running)return;
+ if(b.textContent===words[next]){b.remove();const w=document.createElement('span');w.textContent=words[next];if(/ing[.!?]?$|^(is|are|am|isn't|aren't|Is|Are)$/.test(words[next]))w.className='v';$('#line').appendChild(w);next++;G.beep(520+next*50,.1);
+  if(next===words.length){busy=true;G.right();G.praise([[key(),sen()]]);setTimeout(round,2300)}}
+ else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');const r=[...$('#chips').children].find(c=>c.textContent===words[next]);if(r){r.classList.add('show');setTimeout(()=>r.classList.remove('show'),1300)}
+  G.tip(tip,'✓ '+sen()+'  ·  '+TIP[G.lang]);G.oops([[key(),sen()]]);if(G.wrong())busy=true}}
+$('#listen').onclick=()=>G.say([[key(),sen()]]);
+$('#redo').onclick=()=>{if(busy)return;deck.push(qi);round()};
+G.init({key:'dubai',title:'Dubai',accent:'Now!',emoji:'🌴',sub:'Episode: Dubai in Present Continuous',lives:3,per:4,
+ how:{ru:'Что делает Наталия в Дубае? Смотри на картинку и собери предложение из нашего выпуска.',ar:'ناتاليا بتعمل إيه في دبي؟ بص على الصورة ورتّب الجملة من حلقتنا.',en:'What is Natalia doing in Dubai? Look at the picture and build the sentence from our episode.'},
+ audio:Q.map((_,i)=>'dn'+(i+1)),start(){deck=[];round()}});
+}
+</script>
+</body></html>

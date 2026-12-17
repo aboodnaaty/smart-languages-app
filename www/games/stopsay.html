@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Stop Saying This</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+body{background:#14213d}
+#game{background:radial-gradient(120% 70% at 50% 0%,#2a3f6e,#14213d 70%)}
+#warn{margin:2px 12px 0;text-align:center;color:#ffc94a;font-weight:700;font-size:15px;letter-spacing:.5px}
+#bad{margin:8px 12px 0;background:#e63946;color:#fff;border-radius:999px;padding:12px 18px;text-align:center;font-size:clamp(19px,5.4vw,24px);font-weight:700;box-shadow:0 6px 0 #9d1a25;position:relative}
+#bad::before{content:"❌ ";}
+#bad.fixed{background:#2bb673;box-shadow:0 6px 0 #1b7a4b}#bad.fixed::before{content:"✅ ";}
+#shapes{display:flex;justify-content:center;gap:12px;margin:14px 12px 0;color:#fff;font-size:13px;font-weight:600}
+#shapes span{display:flex;align-items:center;gap:5px}
+.sq{width:16px;height:16px;background:#3a86ff;border-radius:3px;display:inline-block}
+.tr{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:16px solid #e63946;display:inline-block}
+.cu{width:18px;height:12px;border:3px solid #ffc94a;border-top:0;border-radius:0 0 8px 8px;display:inline-block}
+#line{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:56px;margin:12px;padding:8px;border-radius:16px;background:#ffffff14;border:2px dashed #ffffff40}
+#line span{background:#fff;color:#14213d;font-weight:700;font-size:20px;padding:8px 12px;border-radius:12px;animation:in .25s}
+@keyframes in{from{transform:scale(.6);opacity:0}}
+#chips{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:4px 12px}
+.chip{background:#ffc94a;font-size:21px;font-weight:700;padding:10px 16px;min-height:52px;box-shadow:0 5px 0 #c98f10}
+.chip.show{background:#c9f5dc;box-shadow:0 5px 0 var(--green)}
+#src{color:#9fb0cf;text-align:center;font-size:13px;margin:8px 12px 0}
+</style></head>
+<body>
+<div id="game" class="dark">
+  <div id="warn">⚠️ STOP SAYING THIS!</div>
+  <div id="bad"></div>
+  <div id="shapes"><span><i class="sq"></i>WHO</span><span><i class="tr"></i>ACTION</span><span><i class="cu"></i>WHAT</span></div>
+  <div id="line" dir="ltr"></div>
+  <div id="chips" dir="ltr"></div>
+  <div id="src"></div>
+  <div class="tip" id="tip"></div>
+</div>
+<script src="common.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+// From our "Stop saying this" shorts, Episode 4 Word Order and the Christmas reels: [wrong, right, extra wrong chip, where it is from, rule]
+const Q=[['I coffee drink every morning.','I drink coffee every morning.','','Short · I coffee drink','o'],
+ ['She him calls.','She calls him.','he','Short · She him calls','p'],
+ ['Do you coffee drink?','Do you drink coffee?','','Short · Do you coffee drink','q'],
+ ['Where does work Alexa?','Where does Alexa work?','','Short · Where does Alexa work','q'],
+ ['Why you are tired?','Why are you tired?','','Short · Why are you tired','q'],
+ ['I call always Sam.','I always call Sam.','','Short · I always call Sam','a'],
+ ['I not answer her.',"I don't answer her.",'not','Short · I don’t answer her','n'],
+ ["Let's discuss about it.","Let's discuss it.",'about','Short · IKEA','x'],
+ ['Alexa shopping loves.','Alexa loves shopping.','','Episode 4 · Word Order','o'],
+ ['I call he every morning!','I call him every morning!','he','Episode 4 · Word Order','p'],
+ ['My foots hurt.','My feet hurt.','foots','Short · My feet hurt','f'],
+ ['These presents are for the childrens!','These presents are for the children!','childrens','Short · Children','c'],
+ ['She not likes coffee.',"She doesn't like coffee.",'likes','Episode 3 · Present Simple','n'],
+ ['You like shopping do?','Do you like shopping?','','Episode 3 · Present Simple','q']];
+const R={ru:{o:'Порядок: КТО → ДЕЙСТВИЕ → ЧТО',p:'После глагола: him, her, me, us, them',q:'Вопрос: Do / Does / Where / Why + кто? + действие',a:'always — перед глаголом',n:"Отрицание: don't / doesn't + глагол без -s",x:'discuss — без about!',f:'one foot → two feet',c:'children — уже множественное, без -s!'},
+ ar:{o:'الترتيب: مين ← الفعل ← إيه',p:'بعد الفعل: him, her, me, us, them',q:'السؤال: Do / Does / Where / Why + مين؟ + الفعل',a:'always ← قبل الفعل',n:"النفي: don't / doesn't + الفعل من غير s",x:'discuss ← من غير about!',f:'one foot ← two feet',c:'children جمع أصلًا، من غير s!'},
+ en:{o:'Order: WHO → ACTION → WHAT',p:'After a verb: him, her, me, us, them',q:'Question: Do / Does / Where / Why + who + action',a:'always → before the verb',n:"Negative: don't / doesn't + verb with no -s",x:'discuss → no "about"!',f:'one foot → two feet',c:'children is already plural, no -s!'}};
+const TX={ru:'Исправь предложение: нажимай слова по порядку',ar:'صلّح الجملة: دوس على الكلمات بالترتيب',en:'Fix it: tap the words in the right order'};
+let deck=[],qi,words,next,busy=false;const tip=$('#tip');
+const key=()=>'ss'+(qi+1),right=()=>Q[qi][1];
+function round(){busy=false;if(!deck.length)deck=G.shuffle(Q.map((_,i)=>i));qi=deck.pop();const q=Q[qi];
+ const b=$('#bad');b.classList.remove('fixed');b.textContent=q[0];$('#src').textContent='🎬 '+q[3];
+ words=q[1].split(' ');next=0;$('#line').innerHTML='';G.tip(tip,TX[G.lang]);
+ const chips=words.slice();if(q[2])chips.push(q[2]);
+ $('#chips').innerHTML='';G.shuffle(chips).forEach(w=>{const c=document.createElement('button');c.className='chip';c.textContent=w;c.onclick=()=>pick(c);$('#chips').appendChild(c)});
+ G.beep(200,.25,'square')}
+function pick(c){if(busy||!G.running)return;
+ if(c.textContent===words[next]){c.remove();const s=document.createElement('span');s.textContent=words[next];$('#line').appendChild(s);next++;G.beep(520+next*50,.1);
+  if(next===words.length){busy=true;const b=$('#bad');b.classList.add('fixed');b.textContent=right();G.right();G.tip(tip,R[G.lang][Q[qi][4]]);G.praise([[key(),right()]]);setTimeout(round,2600)}}
+ else{c.classList.remove('no');void c.offsetWidth;c.classList.add('no');const r=[...$('#chips').children].find(x=>x.textContent===words[next]);if(r){r.classList.add('show');setTimeout(()=>r.classList.remove('show'),1300)}
+  G.tip(tip,'✓ '+right()+'  ·  '+R[G.lang][Q[qi][4]]);G.oops([[key(),right()]]);if(G.wrong())busy=true}}
+G.init({key:'stopsay',title:'Stop Saying',accent:'This!',emoji:'⚠️',sub:'From our Shorts and episodes',lives:3,per:4,cert:'English Fixer 🛠️',
+ how:{ru:'Ошибки из наших шортсов! Исправь каждое предложение: нажимай слова в правильном порядке. Лишнее слово — не нажимай!',ar:'الغلطات من الريلز بتاعتنا! صلّح كل جملة: دوس على الكلمات بالترتيب الصح. وفيه كلمة زيادة، ما تدوسش عليها!',en:'Mistakes from our Shorts! Fix each sentence by tapping the words in the right order. One extra word is a trap — don’t tap it!'},
+ audio:Q.map((_,i)=>'ss'+(i+1)),start(){deck=[];round()}});
+}
+</script>
+</body></html>

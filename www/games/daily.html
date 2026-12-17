@@ -28,21 +28,21 @@ body{background:#ff6b35}
 const $=s=>document.querySelector(s);
 const W='Which is correct?';
 // [question, answer, wrong answers, full sentence]
-const Q=[['Call ___! (Sam)','him',['he','his'],'Call him!'],['___ is my sister.','She',['Her','Hers'],'She is my sister.'],['Look at ___! (Tom and Anna)','them',['they','their'],'Look at them!'],
+const Q=[['Look! Natalia is ___ Arabic coffee.','drinking',['drinks','drink'],'Look! Natalia is drinking Arabic coffee.'],['My wallet ___ shopping!','hates',['hate','hating'],'My wallet hates shopping!'],
+ ['Oh! My ___ hurt.','feet',['foots','feets'],'Oh! My feet hurt.'],["Let's discuss ___.",'it',['about it','for it'],"Let's discuss it."],['The boats ___ crossing the water.','are',['is','am'],'The boats are crossing the water.'],
+ ['These presents are for the ___!','children',['childrens','childs'],'These presents are for the children!'],['___ she swimming with a dolphin?','Is',['Does','Are'],'Is she swimming with a dolphin?'],
+ ['How much ___ this scarf cost?','does',['do','is'],'How much does this scarf cost?'],['Why do you call ___ at 6 AM?','me',['I','my'],'Why do you call me at 6 AM?'],
+ ["Hmm… I ___ remember it.","don't",["doesn't","not"],"Hmm… I don't remember it."],['I ___ take photos. (every time)','always',['never','sometimes'],'I always take photos.'],
+ ['Her yellow scarf ___ flying.','is',['are','am'],'Her yellow scarf is flying.'],['Call ___! (Sam)','him',['he','his'],'Call him!'],['___ is my sister.','She',['Her','Hers'],'She is my sister.'],['Look at ___! (Tom and Anna)','them',['they','their'],'Look at them!'],
  ['This gift is for ___. (I)','me',['I','my'],'This gift is for me.'],['___ love pizza. (we)','We',['Us','Our'],'We love pizza.'],['one child, two ___','children',['childs','childrens'],'one child, two children'],
- ['one foot, two ___','feet',['foots','feets'],'one foot, two feet'],['one baby, two ___','babies',['babys','babyes'],'one baby, two babies'],['one box, two ___','boxes',['boxs','boxies'],'one box, two boxes'],
- ['one mouse, two ___','mice',['mouses','mices'],'one mouse, two mice'],['I ___ hungry.','am',['is','are'],'I am hungry.'],['They ___ at home.','are',['is','am'],'They are at home.'],
+ ['one foot, two ___','feet',['foots','feets'],'one foot, two feet'],['I ___ hungry.','am',['is','are'],'I am hungry.'],['They ___ at home.','are',['is','am'],'They are at home.'],
  ['She ___ a teacher.','is',['are','am'],'She is a teacher.'],['___ you like tea?','Do',['Does','Are'],'Do you like tea?'],['___ he speak English?','Does',['Do','Is'],'Does he speak English?'],
  ["She ___ like milk.","doesn't",["don't","isn't"],"She doesn't like milk."],['Look! It ___ raining.','is',['are','am'],'Look! It is raining.'],['We are ___ TV now.','watching',['watch','watches'],'We are watching TV now.'],
  ['He ___ got a car.','has',['have','is'],'He has got a car.'],['I ___ got two brothers.','have',['has','am'],'I have got two brothers.'],[W,'Where do you live?',['Where you do live?','Where live you?'],'Where do you live?'],
  [W,'She works every day.',['She every day works.','Works she every day.'],'She works every day.'],[W,'Do you like coffee?',['You do like coffee?','Like you coffee?'],'Do you like coffee?'],
- ['He can ___.','swim',['swims','swimming'],'He can swim.'],['This is ___ egg.','an',['a','two'],'This is an egg.'],['I ___ from Egypt.','am',['is','are'],'I am from Egypt.'],
- ['My mother ___ tea every morning.','drinks',['drink','drinking'],'My mother drinks tea every morning.'],['Listen! The baby ___ crying.','is',['are','am'],'Listen! The baby is crying.'],
- ['one tooth, two ___','teeth',['tooths','teeths'],'one tooth, two teeth'],['one woman, two ___','women',['womans','womens'],'one woman, two women'],['one city, two ___','cities',['citys','cityes'],'one city, two cities'],
- ['Give ___ the book. (Anna)','her',['she','hers'],'Give her the book.'],['___ are my parents. (they)','They',['Them','Their'],'They are my parents.'],["We ___ like rain.","don't",["doesn't","isn't"],"We don't like rain."],
- ['___ your brother live here?','Does',['Do','Is'],'Does your brother live here?'],['She has ___ a new phone.','got',['get','gets'],'She has got a new phone.'],['This is ___ orange.','an',['a','two'],'This is an orange.'],
+ ["We ___ like rain.","don't",["doesn't","isn't"],"We don't like rain."],
  [W,'Is she cooking now?',['She is cooking now?','Cooking she is now?'],'Is she cooking now?'],[W,"I don't like coffee.",["I not like coffee.","I like don't coffee."],"I don't like coffee."],
- ['They are ___ football.','playing',['play','plays'],'They are playing football.']];
+ ];
 const TX={ru:{d:n=>n?`${n} ${n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'дня':'дней'} подряд!`:'Начни серию сегодня!',done:'Сегодня уже сыграно ✓ Можно сыграть ещё раз.',res:(c)=>`Сегодня: ${c} / 5`},
  ar:{d:n=>n?`${n} ${n===1?'يوم':n===2?'يومين':n<=10?'أيام':'يوم'} ورا بعض!`:'ابدأ سلسلتك النهارده!',done:'لعبت النهارده ✓ تقدر تلعب تاني.',res:(c)=>`النهارده: ${c} / 5`},
  en:{d:n=>n?`${n} day${n>1?'s':''} in a row!`:'Start your streak today!',done:'Played today ✓ You can play again.',res:(c)=>`Today: ${c} / 5`}};
