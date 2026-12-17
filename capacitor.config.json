@@ -1,0 +1,6 @@
+{
+  "appId": "com.smartlanguages.natalia",
+  "appName": "Smart Languages Games",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

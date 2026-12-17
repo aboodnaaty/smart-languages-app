@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Animals and Toys</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+body{background:#0d5c63}
+#game{background:radial-gradient(120% 70% at 50% 0%,#1b8a8f,#0d4f55 70%)}
+#body{flex:1;overflow:auto;padding-bottom:12px}
+</style></head>
+<body>
+<div id="game" class="dark"><div id="body"></div></div>
+
+<style>
+#pick h2{color:#fff;text-align:center;font-size:26px;margin:4px 12px 2px}
+#pick p{color:#d4f1f2;text-align:center;margin:0 12px 12px}
+.eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:0 12px}
+.ep{border-radius:18px;overflow:hidden;text-align:start;padding:0;background:#fff;box-shadow:0 5px 0 #0005;display:flex;flex-direction:column}
+.ep .art{height:90px;display:grid;place-items:center;font-size:42px;letter-spacing:4px;background-size:cover;background-position:center}
+.ep .tx{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px}
+.ep b{font-size:17px;line-height:1.15}.ep span{font-size:13px;color:#5b6b8c}
+.ep i{font-style:normal;font-size:12px;color:#0d5c63;font-weight:600;margin-top:4px}
+#scene{position:relative;margin:4px 12px 0;border-radius:18px;overflow:hidden;height:min(34vh,210px);background:#fffdf5;border:4px solid #f2c14e;box-shadow:0 8px 0 #0004;display:grid;place-items:center}
+#scene .tag{position:absolute;top:8px;inset-inline-start:8px;background:#0d4f55;color:#ffe08a;font-weight:700;font-size:12px;padding:4px 10px;border-radius:99px;z-index:3}
+#scene .hint{position:absolute;bottom:8px;inset-inline:8px;text-align:center;font-weight:600;color:#5b6b8c;font-size:15px}
+#scene img{width:100%;height:100%;object-fit:contain;background:#fff}
+.emo{font-size:clamp(70px,22vw,110px);line-height:1}
+.sw{width:120px;height:120px;border-radius:24px;box-shadow:inset 0 -8px 0 #0002}
+/* little stages for on / in / under */
+.stage{position:relative;width:220px;height:150px}
+.stage .b{position:absolute;font-size:52px;line-height:1}
+.tbl{position:absolute;left:30px;width:160px;top:78px;height:14px;background:#a0522d;border-radius:6px}
+.tbl::before,.tbl::after{content:"";position:absolute;top:14px;width:12px;height:56px;background:#8b4513}
+.tbl::before{left:10px}.tbl::after{right:10px}
+.shelf{position:absolute;left:40px;width:140px;top:40px;height:12px;background:#a0522d;border-radius:4px}
+.tbox{position:absolute;left:60px;top:70px;width:100px;height:72px;background:#e63946;border-radius:8px;z-index:2;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.bed{position:absolute;left:20px;top:70px;font-size:96px;line-height:1}
+#qbox{margin:12px 12px 0;text-align:center;color:#fff}
+#qbox .q{font-size:clamp(19px,5.2vw,23px);font-weight:700}#qbox .q b{color:#ffe08a}
+#prog{display:flex;gap:5px;justify-content:center;margin:10px 0 0;flex-wrap:wrap}
+#prog i{width:18px;height:6px;border-radius:3px;background:#ffffff33}#prog i.ok{background:#2bb673}#prog i.no{background:#e63946}#prog i.now{background:#fff}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}
+.opt{font-size:19px;min-height:52px}
+/* spelling */
+#word{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px 12px 0}
+#word span{width:40px;height:50px;border-radius:10px;background:#fff;display:grid;place-items:center;font-size:28px;font-weight:700;color:#14213d;box-shadow:0 4px 0 #0003}
+#word span.gap{background:#ffe08a;color:#c1121f}
+#word span.sp{background:none;box-shadow:none;width:14px}
+#word span.fill{animation:pop .25s}
+@keyframes pop{50%{transform:scale(1.2)}}
+#tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:16px 12px}
+#tiles button{width:56px;height:56px;padding:0;font-size:26px;background:#fff;box-shadow:0 5px 0 #0003}
+#tiles button.used{visibility:hidden}
+.ep.lock{opacity:.55;filter:grayscale(.7)}.ep .st{position:absolute;top:8px;inset-inline-end:8px;font-size:22px}.ep{position:relative}
+#learn{padding:0 12px}
+#learn h2{color:#fff;text-align:center;font-size:24px;margin:4px 0 2px}
+#learn .sub2{color:#d4f1f2;text-align:center;margin:0 0 12px}
+.voc{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:10px}
+.vc{background:#fff;border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 0 #0003;min-height:0}
+.vc .e{font-size:40px;line-height:1.1}.vc b{font-size:18px}.vc small{font-size:13px;color:#5b6b8c}
+.vc .sw{width:44px;height:44px;border-radius:12px}
+.rule{background:#fffdf5;border:3px solid #f2c14e;border-radius:18px;padding:12px 14px;margin:12px 0;color:#14213d}
+.rule h3{margin:0 0 8px;font-size:19px;color:#0d5c63}
+.rule .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-top:1px dashed #e7d9a8;font-size:17px}
+.rule .row:first-of-type{border-top:0}
+.rule .ex{background:none;padding:6px 0;min-height:0;font-size:17px;font-weight:600;text-align:start;width:100%;border-top:1px dashed #e7d9a8;border-radius:0}
+.rule .ex::before{content:"🔊 ";font-size:14px}
+.rule img{width:100%;border-radius:12px;margin-bottom:6px}
+.pill{background:#0d5c63;color:#fff;border-radius:99px;padding:2px 10px;font-weight:700}
+.pill.k{background:#c1121f}.pill.p{background:#1d4e89}
+.stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.stg .vc{padding:4px}.stg .stage{transform:scale(.6);transform-origin:top center;height:96px;width:220px}
+#goBtn{width:100%;margin:14px 0 4px}
+</style>
+<script src="common.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+// item kinds: s = spell (word, gaps, picture), u = unscramble (word, scrambled, picture), c = choice (prompt, answer, wrongs, picture, say)
+// hint = meaning {ru, ar}
+const M=[
+ {id:'animals',t:'Animals & actions',s:'Spelling: fish, frog, jump…',bg:'linear-gradient(135deg,#a8e6cf,#56c596)',em:'🐸🐟',
+  tip:{ru:'Смотри на картинку и вставь пропущенные буквы.',ar:'بص على الصورة وحط الحروف الناقصة.',en:'Look at the picture and fill in the missing letters.'},
+  q:[['s','fish','f_sh','🐟',{ru:'рыба',ar:'سمكة'}],['s','bird','b_rd','🐦',{ru:'птица',ar:'طائر'}],['s','horse','h_rs_','🐴',{ru:'лошадь',ar:'حصان'}],
+   ['s','frog','fr_g','🐸',{ru:'лягушка',ar:'ضفدع'}],['s','chimp','ch_mp','🐒',{ru:'шимпанзе',ar:'شمبانزي'}],['s','swim','sw_m','🏊',{ru:'плавать',ar:'يسبح'}],
+   ['s','sing','s_ng','🎤',{ru:'петь',ar:'يغني'}],['s','run','r_n','🏃',{ru:'бегать',ar:'يجري'}],['s','jump','j_mp','🤸',{ru:'прыгать',ar:'يقفز'}],['s','dance','d_nc_','💃',{ru:'танцевать',ar:'يرقص'}],
+   ['c','I can ___ like a frog.','jump',['swim','sing'],'🐸',{ru:'прыгать, как лягушка',ar:'أقفز زي الضفدع'},'I can jump like a frog.'],
+   ['c','I can sing like a ___.','bird',['fish','horse'],'🐦',{ru:'петь, как птица',ar:'أغني زي العصفور'},'I can sing like a bird.'],
+   ['c','I can dance like a ___.','chimp',['frog','bird'],'🐒',{ru:'танцевать, как шимпанзе',ar:'أرقص زي الشمبانزي'},'I can dance like a chimp.'],
+   ['c','I can ___ like a fish.','swim',['run','dance'],'🐟',{ru:'плавать, как рыба',ar:'أسبح زي السمكة'},'I can swim like a fish.'],
+   ['c','I can run like a ___.','horse',['fish','chimp'],'🐴',{ru:'бегать, как лошадь',ar:'أجري زي الحصان'},'I can run like a horse.']]},
+ {id:'toys',t:'My toys',s:'Unscramble + on / in / under',bg:'linear-gradient(135deg,#ffd6a5,#ffadad)',em:'🧸🩰',
+  tip:{ru:'on — на · in — в · under — под',ar:'on — على · in — جوه · under — تحت',en:'on — on top · in — inside · under — below'},
+  q:[['u','teddy bear','dyted reab','🧸',{ru:'мишка',ar:'دبدوب'}],['u','toy soldier','yot dleisor','💂',{ru:'игрушечный солдатик',ar:'عسكري لعبة'}],
+   ['u','ballerina','lablerina','🩰',{ru:'балерина',ar:'باليرينا'}],['u','shelf','flehs','📚',{ru:'полка',ar:'رف'}],['u','toy box','yot xob','📦',{ru:'коробка для игрушек',ar:'صندوق اللعب'}],
+   ['c',"Where's the teddy bear?","It's on the table.",["It's under the table.","It's in the table."],'@on',{ru:'на столе',ar:'على الترابيزة'},"It's on the table."],
+   ['c',"Where's the teddy bear?","It's under the shelf.",["It's on the shelf.","It's in the shelf."],'@under',{ru:'под полкой',ar:'تحت الرف'},"It's under the shelf."],
+   ['c',"Where's the teddy bear?","It's in the toy box.",["It's under the toy box.","It's on the toy box."],'@in',{ru:'в коробке для игрушек',ar:'جوه صندوق اللعب'},"It's in the toy box."],
+   ['c',"Where's the teddy bear?","It's on the bed.",["It's under the bed.","It's in the toy box."],'@bed',{ru:'на кровати',ar:'على السرير'},"It's on the bed."]]},
+ {id:'soldier',t:'My toy soldier',s:'Face, colours & a story',bg:'linear-gradient(135deg,#bde0fe,#a2d2ff)',em:'💂👀',
+  tip:{ru:"It's got = у него есть · two eyes, a nose, a mouth",ar:"It's got = عنده · two eyes, a nose, a mouth",en:"It's got = it has · two eyes, a nose, a mouth"},
+  q:[['s','girl','g_rl','👧',{ru:'девочка',ar:'بنت'}],['s','dark hair','d_rk h__r','👩‍🦱',{ru:'тёмные волосы',ar:'شعر غامق'}],['s','eyes','_y_s','👀',{ru:'глаза',ar:'عيون'}],
+   ['s','ears','__rs','👂',{ru:'уши',ar:'ودان'}],['s','nose','n_s_','👃',{ru:'нос',ar:'مناخير'}],['s','mouth','m__th','👄',{ru:'рот',ar:'بُق'}],
+   ['c','What colour is it?','pink',['green','blue'],'#ff8fab',{ru:'розовый',ar:'وردي'},'pink'],['c','What colour is it?','green',['pink','blue'],'#2bb673',{ru:'зелёный',ar:'أخضر'},'green'],
+   ['c','What colour is it?','blue',['green','pink'],'#3a86ff',{ru:'синий',ar:'أزرق'},'blue'],['c','How do you say «два»?','two',['too','to'],'2️⃣',{ru:'два',ar:'اتنين'},'two'],
+   ['c','Look at my ___!','toy soldier',['teddy bear','ballerina'],'💂',{ru:'игрушечный солдатик',ar:'العسكري اللعبة'},'Look at my toy soldier!'],
+   ['c',"It's got two ___, a nose and a mouth.",'eyes',['ears','hair'],'👀',{ru:'глаза',ar:'عيون'},"It's got two eyes, a nose and a mouth."],
+   ['c',"It's got ___ too.",'dark hair',['dark hairs','hair dark'],'💇',{ru:'тёмные волосы',ar:'شعر غامق'},"It's got dark hair too."],
+   ['c','My toy soldier is ___!','very nice',['nice very','very nices'],'😊',{ru:'очень милый',ar:'لطيف جدًا'},'My toy soldier is very nice!']]},
+ {id:'royal',t:'To be or Have got?',s:'Royal Grammar · A1',bg:'url(img/royal.jpg) center/cover',em:'',
+  tip:{ru:'am / is / are — кто я, какой я · have got / has got — что у меня есть',ar:'am / is / are ← أنا مين وشكلي إيه · have got / has got ← عندي إيه',en:'am / is / are → who or what I am · have got / has got → what I have'},
+  q:[['c','I ___ a little monkey.','am',['is','are'],'🐒',null,'I am a little monkey.'],['c','She ___ a cat.','has got',['have got','is'],'🐱',null,'She has got a cat.'],
+   ['c',"We ___ tigers.","aren't",["isn't","hasn't got"],'🐯',null,"We aren't tigers."],['c','The seal ___ in the ocean.','is',['are','has got'],'🦭',null,'The seal is in the ocean.'],
+   ['c',"I ___ wings.","haven't got",["hasn't got","isn't"],'🪽',null,"I haven't got wings."],['c',"It ___ a snake.","isn't",["aren't","haven't got"],'🐍',null,"It isn't a snake."],
+   ['c','➕ I ___ tall.','am',['have got','is'],'🦒',null,'I am tall.'],['c','➖ I ___ little.','am not',["isn't","haven't got"],'🐭',null,'I am not little.'],
+   ['c','➕ I ___ two wings.','have got',['has got','am'],'🦋',null,'I have got two wings.'],['c','➖ We ___ long tails.',"haven't got",["hasn't got","aren't"],'🐒',null,"We haven't got long tails."],
+   ['c','➕ The giraffe ___ tall.','is',['are','has got'],'🦒',null,'The giraffe is tall.'],['c','➖ It ___ in the ocean.',"isn't","aren't|hasn't got".split('|'),'🌊',null,"It isn't in the ocean."],
+   ['c','➕ Godzilla ___ a long tail.','has got',['have got','is'],'🦖',null,'Godzilla has got a long tail.'],['c','➖ Mothra ___ a tail.',"hasn't got",["haven't got","isn't"],'🦋',null,"Mothra hasn't got a tail."],
+   ['c','➕ They ___ in the ocean.','are',['is','have got'],'🐋',null,'They are in the ocean.'],['c','➖ You ___ tall.',"aren't",["isn't","haven't got"],'🙂',null,"You aren't tall."],
+   ['c','Translate:','I am not little.',["I haven't got little.",'I not little.'],'🐘',{ru:'Я не маленький.',ar:'أنا مش صغير.'},'I am not little.'],
+   ['c','Translate:','I have got a parrot.',['I am a parrot.','I has got a parrot.'],'🦜',{ru:'У меня есть попугай.',ar:'عندي ببغان.'},'I have got a parrot.'],
+   ['c','Translate:',"Godzilla isn't in the ocean.",["Godzilla hasn't got in the ocean.","Godzilla aren't in the ocean."],'🦖',{ru:'Годзилла не в океане.',ar:'جودزيلا مش في المحيط.'},"Godzilla isn't in the ocean."],
+   ['c','Translate:','Mothra has got big wings.',['Mothra have got big wings.','Mothra is big wings.'],'🦋',{ru:'У Мотры большие крылья.',ar:'موثرا عندها جناحات كبيرة.'},'Mothra has got big wings.'],
+   ['c','Translate:',"We aren't polar bears.",["We isn't polar bears.","We haven't got polar bears."],'🐻‍❄️',{ru:'Мы не белые медведи.',ar:'إحنا مش دببة قطبية.'},"We aren't polar bears."],
+   ['c','Translate:',"Snakes haven't got legs.",["Snakes hasn't got legs.","Snakes aren't legs."],'🐍',{ru:'У змей нет ног.',ar:'التعابين ما عندهاش رجلين.'},"Snakes haven't got legs."]]}];
+const TX={ru:{pick:'Выбери задание',pd:'Задания Smart English с Наталией',n:'заданий',best:'Лучший',sp:'Вставь буквы',un:'Собери слово'},
+ ar:{pick:'اختار التمرين',pd:'تمارين Smart English مع ناتاليا',n:'سؤال',best:'الأعلى',sp:'حط الحروف الناقصة',un:'رتّب الحروف'},
+ en:{pick:'Choose a worksheet',pd:'Smart English practice with Natalia',n:'tasks',best:'Best',sp:'Fill in the letters',un:'Build the word'}};
+const body=$('#body');let m,order,n,res,busy,cur;
+const bestOf=id=>{try{return +localStorage.getItem('sl-pr-'+id)||0}catch(e){return 0}};
+const hintTx=h=>!h?'':G.lang==='en'?h.ru:h[G.lang];
+const LT={ru:{learn:'📖 Учим',lsub:'Нажми на карточку, чтобы послушать',go:'Начать игру ▶',locked:'🔒 Сначала пройди предыдущее',pass:'Нужно 70% правильных ответов',next:'Дальше: ',again:'Попробуй ещё раз',all:'Все задания',prev:'Назад',nx:'Дальше'},
+ ar:{learn:'📖 نتعلم',lsub:'دوس على الكارت عشان تسمع',go:'ابدأ اللعب ▶',locked:'🔒 خلّص اللي قبله الأول',pass:'محتاج 70% إجابات صح',next:'اللي بعده: ',again:'حاول تاني',all:'كل التمارين',prev:'اللي قبله',nx:'اللي بعده'},
+ en:{learn:'📖 Learn',lsub:'Tap a card to listen',go:'Start the game ▶',locked:'🔒 Finish the one before first',pass:'You need 70% right',next:'Next: ',again:'Try again',all:'All worksheets',prev:'Previous',nx:'Next'}};
+const RULES={
+ animals:[{h:{ru:'I can … like a …',ar:'I can … like a …',en:'I can … like a …'},rows:[{ru:'I can + действие + like a + животное',ar:'I can + الفعل + like a + الحيوان',en:'I can + action + like a + animal'}],ex:['I can jump like a frog.','I can swim like a fish.','I can run like a horse.']}],
+ toys:[{h:{ru:'on · in · under',ar:'on · in · under',en:'on · in · under'},stages:[['@on','on','на','على'],['@in','in','в','جوه'],['@under','under','под','تحت']],ex:["Where's the teddy bear? It's on the table.","It's in the toy box.","It's under the shelf."]}],
+ soldier:[{h:{ru:'Цвета',ar:'الألوان',en:'Colours'},cols:[['#ff8fab','pink','розовый','وردي'],['#2bb673','green','зелёный','أخضر'],['#3a86ff','blue','синий','أزرق']]},
+  {h:{ru:"It's got = у него есть",ar:"It's got = عنده",en:"It's got = it has"},ex:["Look at my toy soldier!","It's got two eyes, a nose and a mouth.","It's got dark hair too.","My toy soldier is very nice!"]}],
+ royal:[{img:1,h:{ru:'TO BE — кто я? какой я?',ar:'TO BE — أنا مين؟ شكلي إيه؟',en:'TO BE — who am I? what am I like?'},
+   rows:[{html:'<span class="pill">I</span> → am'},{html:'<span class="pill">he · she · it</span> → is'},{html:'<span class="pill">you · we · they</span> → are'},{html:"➖ am not · isn't · aren't"}],
+   ex:['I am a little monkey.','The seal is in the ocean.',"We aren't tigers."]},
+  {h:{ru:'HAVE GOT — что у меня есть?',ar:'HAVE GOT — عندي إيه؟',en:'HAVE GOT — what have I got?'},
+   rows:[{html:'👑 <span class="pill k">I · you · we · they</span> → have got'},{html:'🤴 <span class="pill p">he · she · it</span> → has got'},{html:"➖ haven't got · hasn't got"}],
+   ex:['I have got a parrot.','Godzilla has got a long tail.',"Snakes haven't got legs."]}]};
+const okKey=id=>'sl-pr-ok-'+id;
+const passed=id=>{try{return localStorage.getItem(okKey(id))==='1'}catch(e){return false}};
+const open_=i=>true;
+function lesson(i){m=M[i];order=null;G.score=0;G.done=0;G.lives=3;G.hud();const x=LT[G.lang],d=G.dir(),tr=h=>G.esc(G.lang==='en'?h.ru:h[G.lang]);
+ const voc=m.q.filter(q=>q[0]!=='c');
+ let h=`<div id="learn"><div style="display:flex;justify-content:center;gap:6px;margin:2px 0 6px">${M.map((e,j)=>`<span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:${j===i?'#ffe08a':passed(e.id)?'#2bb673':'#ffffff33'};color:${j===i?'#14213d':'#fff'}">${j+1}</span>`).join('<span style="align-self:center;color:#ffffff66">—</span>')}</div><h2>${x.learn}: ${G.esc(m.t)}</h2><p class="sub2" dir="${d}">${x.lsub}</p>`;
+ if(voc.length)h+=`<div class="voc">${voc.map(q=>`<button class="vc" data-say="${G.esc(q[1])}"><span class="e">${q[3]}</span><b>${G.esc(q[1])}</b><small dir="${d}">${tr(q[4])}</small></button>`).join('')}</div>`;
+ for(const r of RULES[m.id]||[]){h+=`<div class="rule">${r.img?'<img src="img/royal.jpg" alt="">':''}<h3 dir="${d}">${G.esc(r.h[G.lang])}</h3>`;
+  (r.rows||[]).forEach(w=>h+=`<div class="row" dir="ltr">${w.html||`<span dir="${d}">${G.esc(w[G.lang])}</span>`}</div>`);
+  if(r.stages)h+=`<div class="stg">${r.stages.map(([p,w,ru,ar])=>`<button class="vc" data-say="${w}">${pic(p)}<b>${w}</b><small>${G.lang==='ar'?ar:ru}</small></button>`).join('')}</div>`;
+  if(r.cols)h+=`<div class="voc">${r.cols.map(([c,w,ru,ar])=>`<button class="vc" data-say="${w}"><span class="sw" style="background:${c}"></span><b>${w}</b><small>${G.lang==='ar'?ar:ru}</small></button>`).join('')}</div>`;
+  (r.ex||[]).forEach(e=>h+=`<button class="ex" data-say="${G.esc(e)}">${G.esc(e)}</button>`);h+='</div>'}
+ h+=`<button class="go" id="goBtn">${x.go}</button><div style="display:flex;gap:10px">${i>0?`<button class="ghost" id="prevL">⬅️ ${x.prev}</button>`:''}${i+1<M.length?`<button class="ghost" id="nextL">${x.nx} ➡️</button>`:''}</div></div>`;
+ body.innerHTML=h;body.scrollTop=0;
+ body.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>G.say([['say_'+b.dataset.say.toLowerCase().replace(/[^a-z]+/g,'_'),b.dataset.say]]));
+ $('#goBtn').onclick=()=>begin(i);const pv=$('#prevL'),nx=$('#nextL');if(pv)pv.onclick=()=>lesson(i-1);if(nx)nx.onclick=()=>lesson(i+1)}
+function picker(){const x=TX[G.lang];
+ body.innerHTML=`<div id="pick"><h2>🧸 ${x.pick}</h2><p dir="${G.dir()}">${x.pd}</p><div class="eps">${M.map((e,i)=>`<button class="ep${open_(i)?'':' lock'}" data-i="${i}"><span class="st" style="inset-inline-start:8px;inset-inline-end:auto;background:#0d4f55;color:#ffe08a;border-radius:99px;padding:0 9px;font-size:15px;font-weight:700">${i+1}${passed(e.id)?' ✅':''}</span><div class="art" style="background:${e.bg}">${e.em}</div><div class="tx"><b>${e.t}</b><span>${e.s}</span><i>${e.q.length} ${x.n} · ⭐ ${x.best}: ${bestOf(e.id)}</i></div></button>`).join('')}</div></div>`;
+ body.querySelectorAll('.ep').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(open_(i))lesson(i);else{G.beep(200,.15,'triangle');b.querySelector('.tx span').textContent=LT[G.lang].locked}})}
+function begin(i){m=M[i];order=m.q.map((_,k)=>k);
+ // keep the worksheet order of kinds but shuffle inside each kind
+ const groups={};order.forEach(k=>(groups[m.q[k][0]]=groups[m.q[k][0]]||[]).push(k));order=[].concat(...Object.values(groups).map(g=>G.shuffle(g)));
+ n=0;res=[];G.lives=3;G.hud();ask()}
+const key=k=>'w_'+m.id+'_'+(k+1);
+function pic(p){if(!p)return'';if(p==='@on')return`<div class="stage"><div class="tbl"></div><span class="b" style="left:84px;top:26px">🧸</span></div>`;
+ if(p==='@under')return`<div class="stage"><div class="shelf"></div><span class="b" style="left:70px;top:-6px;font-size:34px">📚🎁</span><span class="b" style="left:84px;top:80px">🧸</span></div>`;
+ if(p==='@in')return`<div class="stage"><span class="b" style="left:84px;top:40px">🧸</span><div class="tbox">TOY BOX</div></div>`;
+ if(p==='@bed')return`<div class="stage"><span class="bed">🛏️</span><span class="b" style="left:96px;top:44px;font-size:40px">🧸</span></div>`;
+ if(p[0]==='#')return`<div class="sw" style="background:${p}"></div>`;return`<span class="emo">${p}</span>`}
+function frame(q,k){const h=hintTx(q[0]==='c'?q[5]:q[4]);
+ const art=m.id==='royal'&&!h?`<img src="img/royal.jpg" alt="">`:pic(q[0]==='c'?q[4]:q[3]);
+ return`<div id="scene"><span class="tag">🧸 ${G.esc(m.t)}</span>${art}${h?`<div class="hint">${G.esc(h)}</div>`:''}</div>`}
+function prog(){return`<div id="prog">${order.map((_,j)=>`<i class="${j<n?(res[j]?'ok':'no'):j===n?'now':''}"></i>`).join('')}</div>`}
+function ask(){busy=false;const k=order[n],q=m.q[k];cur={k,q};G.hud();
+ if(q[0]==='c'){body.innerHTML=frame(q,k)+`<div id="qbox"><div class="q">${G.esc(q[1]).replace('___','<b>___</b>')}</div>${prog()}</div><div class="opts" id="opts"></div><div class="tip" id="tip"></div>`;
+  G.shuffle([q[2],...q[3]]).forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>choose(b,o);$('#opts').appendChild(b)});return}
+ // spelling or unscramble
+ const w=q[1],x=TX[G.lang];cur.need=[];
+ const shown=q[0]==='s'?q[2]:w.replace(/[a-z]/g,'_');
+ [...shown].forEach((c,i)=>{if(c==='_')cur.need.push(i)});cur.fill=0;
+ let letters=cur.need.map(i=>w[i]);
+ if(q[0]==='s'){const extra='aeiou'.split('').filter(c=>!letters.includes(c));letters=letters.concat(G.shuffle(extra).slice(0,2))}
+ body.innerHTML=frame(q,k)+`<div id="qbox"><div class="q">${q[0]==='s'?x.sp:x.un}${q[0]==='u'?` <b dir="ltr">(${q[2]})</b>`:''}</div>${prog()}</div>
+  <div id="word" dir="ltr">${[...shown].map((c,i)=>c===' '?'<span class="sp"></span>':`<span class="${c==='_'?'gap':''}" data-i="${i}">${c==='_'?'':c}</span>`).join('')}</div>
+  <div id="tiles" dir="ltr"></div><div class="tip" id="tip"></div>`;
+ G.shuffle(letters).forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>tile(b,c);$('#tiles').appendChild(b)})}
+function tile(b,c){if(busy||!G.running)return;const{q,k}=cur,i=cur.need[cur.fill];
+ if(c===q[1][i]){b.classList.add('used');const s=$(`#word span[data-i="${i}"]`);s.textContent=c;s.classList.add('fill');cur.fill++;G.beep(520+cur.fill*50,.08);
+  if(cur.fill===cur.need.length){busy=true;if(res[n]!==false)res[n]=true;G.right(15);G.praise([[key(k),q[1]]]);next(1700)}}
+ else{b.classList.add('no');setTimeout(()=>b.classList.remove('no'),400);res[n]=false;G.tip($('#tip'),'✓ '+q[1]);G.oops([[key(k),q[1]]]);if(G.wrong()){busy=true;setTimeout(()=>{lastPass=false;addNext()},2400)}}}
+function choose(b,o){if(busy||!G.running)return;busy=true;const{q,k}=cur,ok=o===q[2];res[n]=ok;
+ if(ok){b.classList.add('ok');G.right(15);G.praise([[key(k),q[6]]]);next(1800)}
+ else{b.classList.add('no');[...$('#opts').children].find(x=>x.textContent===q[2]).classList.add('ok');G.tip($('#tip'),'✓ '+q[6]+'  ·  '+m.tip[G.lang]);
+  G.oops([[key(k),q[6]]]);if(!G.wrong())next(3800);else setTimeout(()=>{lastPass=false;addNext()},2400)}}
+function next(ms){n++;setTimeout(()=>{if(!G.running)return;if(n<order.length)ask();else done()},ms)}
+let lastPass=false;
+function done(){const good=res.filter(Boolean).length;if(good===order.length)G.score+=50;lastPass=good/order.length>=.7;
+ try{const k='sl-pr-'+m.id;if(G.score>(+localStorage.getItem(k)||0))localStorage.setItem(k,G.score);if(lastPass)localStorage.setItem(okKey(m.id),'1')}catch(e){}
+ G.end(lastPass);addNext()}
+function addNext(){const old=$('#nextB');if(old)old.remove();const i=M.indexOf(m),x=LT[G.lang];
+ const b=document.createElement('button');b.id='nextB';b.className='go';b.style.cssText='background:#2bb673;box-shadow:0 6px 0 #1b7a4b;margin-bottom:12px';
+ if(i+1<M.length){b.textContent='➡️ '+x.next+M[i+1].t;b.onclick=()=>{$('#over').hidden=true;G.running=true;lesson(i+1)}}
+ else{b.textContent='🏁 '+x.all;b.onclick=()=>{$('#over').hidden=true;G.running=true;picker()}}
+ $('#again').before(b)}
+G.init({key:'practice',title:'Animals',accent:'and Toys',emoji:'🧸',sub:'Worksheets you can play',lives:3,cert:'Smart English Star ⭐',
+ levelText:()=>m&&order?Math.min(n+1,order.length)+' / '+order.length:'🧸',
+ endTitle:win=>(win?'✅ ':'')+`${res.filter(Boolean).length} / ${order.length}`+(win?' <span>Great job!</span>':' <span>✓</span>'),
+ how:{ru:'Наши рабочие листы — теперь игра! Животные, игрушки, солдатик и «to be или have got».',ar:'أوراق الشغل بتاعتنا بقت لعبة! الحيوانات، واللعب، والعسكري، وto be ولا have got.',en:'Our worksheets are now a game! Animals, toys, the toy soldier and "to be or have got".'},
+ audio:M.flatMap(e=>e.q.map((_,i)=>'w_'+e.id+'_'+(i+1))),start(){m=null;picker()}});
+}
+</script>
+</body></html>

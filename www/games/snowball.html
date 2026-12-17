@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Snowball Pronouns</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+body{background:#0d1b3d;touch-action:none}
+#game{background:radial-gradient(120% 60% at 50% 0%,#1d3570,#0d1b3d 70%)}
+#sent{font-size:clamp(22px,6vw,28px);font-weight:700;line-height:1.2}
+#sent b{display:inline-block;min-width:70px;border-bottom:4px solid var(--red);color:var(--red)}
+#field{position:absolute;inset:0;z-index:2}
+.ball{position:absolute;left:0;top:0;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:22px;color:var(--ink);background:radial-gradient(circle at 35% 30%,#fff,#dfe8f7 60%,#b9c8e3);box-shadow:0 6px 14px #0006}
+.ball.pop{transition:transform .25s,opacity .25s;opacity:0}
+#ground{position:absolute;inset:auto 0 0;height:70px;background:linear-gradient(#e9f1ff,#c6d6f2);border-radius:50% 50% 0 0/30px 30px 0 0;z-index:1}
+#sled{position:absolute;bottom:34px;left:50%;width:120px;height:60px;margin-left:-60px;z-index:3}
+#sled.hit{animation:bad .35s}
+.flake{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.6;animation:fall linear infinite;z-index:0}
+@keyframes fall{to{transform:translateY(110vh)}}
+#exp{background:#0d1b3dcc}
+#exp .box{background:#fff;color:var(--ink);border-radius:22px;padding:20px}
+#exp h2{margin:0 0 8px;font-size:24px;color:var(--red)}
+#expS{font-size:24px;font-weight:700;margin-bottom:10px}#expS b{color:#1f9d55}
+#expT{font-size:17px;margin-bottom:14px}
+</style></head>
+<body>
+<div id="game" class="dark">
+  <div class="card"><div id="sent">Catch the right word!</div><small id="hint">&nbsp;</small></div>
+  <div id="field"></div><div id="ground"></div>
+  <svg id="sled" viewBox="0 0 120 60" aria-hidden="true"><rect x="14" y="8" width="92" height="30" rx="10" fill="#e63946"/><rect x="14" y="8" width="92" height="10" rx="5" fill="#ff6b75"/><path d="M22 38v10M98 38v10" stroke="#ffc94a" stroke-width="5" stroke-linecap="round"/><path d="M6 50h100q12 0 12-12" fill="none" stroke="#ffc94a" stroke-width="6" stroke-linecap="round"/><text x="60" y="30" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="14" fill="#fff">CATCH!</text></svg>
+  <div class="screen" id="exp" hidden><div class="box"><h2 id="expH">Oops!</h2><div id="expS"></div><div id="expT"></div>
+    <button class="opt" id="again2" style="width:100%;margin-bottom:10px;background:#e6edf9">🔊 Listen again</button><button class="go" id="cont">OK ▶</button></div></div>
+</div>
+<script src="common.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const PAIRS={he:'him',him:'he',she:'her',her:'she',they:'them',them:'they',i:'me',me:'i',we:'us',us:'we'},ALL=Object.keys(PAIRS);
+const Q=[['___ is my friend.','Tom','he','s'],['I call ___ every day.','Tom','him','v'],['___ are at the airport.','Tom and Anna','they','s'],['I see ___ at the airport.','Tom and Anna','them','v'],
+ ['This gift is for ___.','Alexa','her','p'],['___ is calling Sam.','Alexa','she','s'],['Why do you call ___?','I','me','v'],['___ love Christmas!','we','we','s'],
+ ['Come with ___!','we','us','p'],['Give ___ the alarm clock.','Sam','him','v'],['___ have got a gift.','I','i','s'],['Look at ___!','Anna','her','p'],
+ ['Sam loves ___.','Anna','her','v'],['___ is sleeping.','Sam','he','s'],['Can you help ___?','we','us','v'],['Talk to ___!','Tom and Anna','them','p']];
+const TIP={ru:{s:w=>`«${w}» стоит перед глаголом — это тот, кто делает действие (он, она, они).`,v:w=>`«${w}» стоит после глагола — кого? кому? (его, её, их, меня).`,p:w=>`После предлога (for, with, at, to) — всегда me, him, her, us, them. Правильно: «${w}».`,miss:'Правильный снежок упал!'},
+ ar:{s:w=>`«${w}» قبل الفعل، يعني هو اللي بيعمل الفعل (الفاعل).`,v:w=>`«${w}» بعد الفعل، يعني الفعل واقع عليه (المفعول به).`,p:w=>`بعد حروف الجر (for, with, at, to) نستخدم دايمًا me, him, her, us, them. الصح: «${w}».`,miss:'كرة الثلج الصح وقعت!'},
+ en:{s:w=>`"${w}" comes before the verb: it is the person who does the action.`,v:w=>`"${w}" comes after the verb: the action happens to this person.`,p:w=>`After a preposition (for, with, at, to) we always use me, him, her, us, them. Correct: "${w}".`,miss:'The right snowball fell!'}};
+const cap=(w,f)=>w==='i'?'I':f?w[0].toUpperCase()+w.slice(1):w;
+const full=q=>q[0].replace('___',cap(q[2],q[0].startsWith('___')));
+const game=$('#game'),field=$('#field'),sled=$('#sled');
+for(let i=0;i<24;i++){const f=document.createElement('div');f.className='flake';const s=2+Math.random()*5;f.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${6+Math.random()*8}s;animation-delay:${-Math.random()*14}s`;game.appendChild(f)}
+let W,H,px,balls=[],deck=[],q,paused=false,last=0,keys={};
+function size(){const r=game.getBoundingClientRect();W=r.width;H=r.height;px=Math.min(Math.max(px||W/2,60),W-60)}
+addEventListener('resize',size);size();
+function newRound(){field.innerHTML='';balls=[];if(!deck.length)deck=G.shuffle(Q.slice());q=deck.pop();const first=q[0].startsWith('___');
+ $('#sent').innerHTML=G.esc(q[0]).replace('___','<b>&nbsp;?&nbsp;</b>');$('#hint').textContent='('+q[1]+')';
+ const others=ALL.filter(w=>w!==q[2]&&w!==PAIRS[q[2]]);const words=G.shuffle([q[2],PAIRS[q[2]],G.pick(others)]);const lanes=G.shuffle([0,1,2]);
+ words.forEach((w,i)=>{const el=document.createElement('div');el.className='ball';el.textContent=cap(w,first);field.appendChild(el);balls.push({el,ok:w===q[2],x:W*(lanes[i]+.5)/3,y:-60-i*110,dead:false})})}
+function explain(title){paused=true;const first=q[0].startsWith('___');$('#expH').textContent=title;
+ $('#expS').innerHTML=G.esc(q[0]).replace('___','<b>'+cap(q[2],first)+'</b>');G.tip($('#expT'),TIP[G.lang][q[3]](cap(q[2],first)));
+ $('#exp').hidden=false;G.oops([['s'+(Q.indexOf(q)+1),full(q)]])}
+$('#again2').onclick=()=>G.say([['s'+(Q.indexOf(q)+1),full(q)]]);
+$('#cont').onclick=()=>{$('#exp').hidden=true;if(!G.running)return;paused=false;last=performance.now();newRound()};
+function lose(title){G.wrong();sled.classList.remove('hit');void sled.offsetWidth;sled.classList.add('hit');explain(title)}
+function loop(t){if(!G.running)return;requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);last=t;if(paused)return;
+ if(keys.ArrowLeft)px-=480*dt;if(keys.ArrowRight)px+=480*dt;px=Math.min(Math.max(px,60),W-60);sled.style.left=px+'px';
+ const cy=H-84;const sp=70+Math.min(G.done,40)*6;
+ for(const b of balls){if(b.dead)continue;b.y+=sp*dt;b.el.style.transform=`translate(${b.x}px,${b.y}px)`;
+  if(b.y+30>=cy&&b.y<cy+40&&Math.abs(b.x-px)<75){b.dead=true;b.el.classList.add('pop');
+   if(b.ok){G.right();G.praise();G.fx('+10',px,cy);setTimeout(newRound,250);return}
+   G.fx('✗',px,cy,'#e63946');return lose('Oops!')}
+  if(b.y>H+50){b.dead=true;if(b.ok)return lose(TIP[G.lang].miss)}}}
+function point(e){if(!G.running||paused)return;px=e.clientX-game.getBoundingClientRect().left}
+game.addEventListener('pointerdown',point);game.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')point(e)});
+addEventListener('keydown',e=>keys[e.key]=true);addEventListener('keyup',e=>keys[e.key]=false);
+G.init({key:'snowball',title:'Snowball',accent:'Pronouns',emoji:'🎄',sub:'He or him? She or her?',lives:3,
+ how:{ru:'Двигай санки и лови снежок с правильным словом. 3 ошибки — игра окончена.',ar:'حرّك الزلاجة والتقط كرة الثلج اللي فيها الكلمة الصح. 3 أخطاء وتنتهي اللعبة.',en:'Move the sled and catch the snowball with the right word. 3 mistakes and the game is over.'},
+ audio:Q.map((_,i)=>'s'+(i+1)),
+ start(){size();deck=[];paused=false;$('#exp').hidden=true;newRound();last=performance.now();requestAnimationFrame(loop)}});
+}
+</script>
+</body></html>

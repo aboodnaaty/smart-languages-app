@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Grammar Boss</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+body{background:#1b1035}
+#game{background:radial-gradient(circle at 50% 30%,#3d1f6e,#1b1035 70%)}
+#arena{text-align:center;padding:4px 12px 0}
+#bossName{color:#fff;font-weight:700;font-size:18px}
+#hp{height:16px;background:#ffffff22;border-radius:99px;overflow:hidden;margin:6px auto 4px;max-width:320px}
+#hpb{height:100%;width:100%;background:linear-gradient(90deg,#e63946,#ffc94a);transition:width .4s}
+#boss{width:150px;height:130px;display:block;margin:0 auto}
+#boss.hit{animation:hit .4s}#game.shake{animation:bad .35s}
+@keyframes hit{30%{transform:scale(.88) rotate(-6deg);filter:brightness(2)}}
+#qq{font-size:clamp(19px,5.2vw,24px);font-weight:700}
+#qq b{color:var(--red)}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}
+.opt{font-size:20px;min-height:54px}
+</style></head>
+<body>
+<div id="game" class="dark">
+  <div id="arena"><div id="bossName">Grammar Boss</div><div id="hp"><div id="hpb"></div></div>
+    <svg id="boss" viewBox="0 0 150 130" aria-hidden="true">
+      <path id="bb" d="M20 120q-10-60 25-85q30-25 60 0q35 25 25 85q-15-10-25 0q-12-12-25 0q-12-12-25 0q-12-12-35 0z" fill="#6a4c93"/>
+      <path d="M45 38l-12-30 26 20zM105 38l12-30-26 20z" fill="#ffc94a"/>
+      <circle cx="58" cy="62" r="14" fill="#fff"/><circle cx="92" cy="62" r="14" fill="#fff"/>
+      <circle id="e1" cx="61" cy="64" r="6" fill="#14213d"/><circle id="e2" cx="89" cy="64" r="6" fill="#14213d"/>
+      <path d="M50 92q25 16 50 0" fill="none" stroke="#14213d" stroke-width="5" stroke-linecap="round"/>
+      <path d="M60 94l5 8 5-6 5 6 5-6 5 8" fill="#fff"/>
+    </svg></div>
+  <div class="card"><small id="kind">Answer to attack!</small><div id="qq">&nbsp;</div></div>
+  <div class="opts" id="opts"></div>
+  <div class="tip" id="tip"></div>
+</div>
+<script src="common.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+// [question, answer, wrong answers, full sentence to say]
+const W='Which is correct?';
+const Q=[['Call ___! (Sam)','him',['he','his'],'Call him!'],['___ is my sister.','She',['Her','Hers'],'She is my sister.'],['Look at ___! (Tom and Anna)','them',['they','their'],'Look at them!'],
+ ['This gift is for ___. (I)','me',['I','my'],'This gift is for me.'],['___ love pizza. (we)','We',['Us','Our'],'We love pizza.'],
+ ['one child, two ___','children',['childs','childrens'],'one child, two children'],['one foot, two ___','feet',['foots','feets'],'one foot, two feet'],
+ ['one baby, two ___','babies',['babys','babyes'],'one baby, two babies'],['one box, two ___','boxes',['boxs','boxies'],'one box, two boxes'],['one mouse, two ___','mice',['mouses','mices'],'one mouse, two mice'],
+ ['I ___ hungry.','am',['is','are'],'I am hungry.'],['They ___ at home.','are',['is','am'],'They are at home.'],['She ___ a teacher.','is',['are','am'],'She is a teacher.'],
+ ['___ you like tea?','Do',['Does','Are'],'Do you like tea?'],['___ he speak English?','Does',['Do','Is'],'Does he speak English?'],["She ___ like milk.","doesn't",["don't","isn't"],"She doesn't like milk."],
+ ['Look! It ___ raining.','is',['are','am'],'Look! It is raining.'],['We are ___ TV now.','watching',['watch','watches'],'We are watching TV now.'],
+ ['He ___ got a car.','has',['have','is'],'He has got a car.'],['I ___ got two brothers.','have',['has','am'],'I have got two brothers.'],
+ [W,'Where do you live?',['Where you do live?','Where live you?'],'Where do you live?'],[W,'She works every day.',['She every day works.','Works she every day.'],'She works every day.'],
+ [W,'Do you like coffee?',['You do like coffee?','Like you coffee?'],'Do you like coffee?'],['He can ___.','swim',['swims','swimming'],'He can swim.'],['This is ___ egg.','an',['a','two'],'This is an egg.']];
+const BOSSES=[['Grammar Boss',6,'#6a4c93'],['Mega Boss',9,'#c1121f'],['King Boss',12,'#1d4e89']];
+let deck=[],qi,bi,hp,busy;const tip=$('#tip'),opts=$('#opts');
+const sayQ=()=>[['k'+(qi+1),Q[qi][3]]];
+function setBoss(){const[n,h,c]=BOSSES[bi];hp=h;$('#bossName').textContent=n+' '+(bi+1)+' / 3';$('#bb').setAttribute('fill',c);$('#hpb').style.width='100%';G.hud()}
+function round(){busy=false;if(!deck.length)deck=G.shuffle(Q.map((_,i)=>i));qi=deck.pop();const q=Q[qi];G.tip(tip,'');
+ $('#qq').innerHTML=G.esc(q[0]).replace('___','<b>___</b>');opts.innerHTML='';
+ G.shuffle([q[1],...q[2]]).forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>pick(b,o);opts.appendChild(b)})}
+function pick(b,o){if(busy||!G.running)return;busy=true;const q=Q[qi];
+ if(o===q[1]){b.classList.add('ok');G.right();hp--;$('#hpb').style.width=hp/BOSSES[bi][1]*100+'%';const bs=$('#boss');bs.classList.remove('hit');void bs.offsetWidth;bs.classList.add('hit');
+  G.fx('💥',innerWidth/2,150,'#ffc94a');G.say(sayQ());
+  if(hp<=0){G.praise();G.score+=50;G.hud();bi++;setTimeout(()=>{if(bi>=BOSSES.length)G.end(true);else{setBoss();round()}},2000)}else setTimeout(round,1500)}
+ else{b.classList.add('no');[...opts.children].find(x=>x.textContent===q[1]).classList.add('ok');const g=$('#game');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');
+  const over=G.wrong();G.tip(tip,'✓ '+q[3]);G.oops(sayQ());if(!over)setTimeout(round,3000)}}
+G.init({cert:'Grammar Boss Champion ⚔️',key:'boss',title:'Grammar',accent:'Boss',emoji:'⚔️',sub:'Beat 3 bosses with your English!',lives:3,levelText:()=>'Boss '+((bi||0)+1),
+ how:{ru:'Каждый правильный ответ — удар по боссу! Победи трёх боссов. Вопросы из всех уроков.',ar:'كل إجابة صح = ضربة للوحش! اغلب 3 وحوش. الأسئلة من كل الدروس.',en:'Every right answer hits the boss! Beat all three bosses. Questions come from every lesson.'},
+ audio:Q.map((_,i)=>'k'+(i+1)),start(){deck=[];bi=0;setBoss();round()}});
+}
+</script>
+</body></html>

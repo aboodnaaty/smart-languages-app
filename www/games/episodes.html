@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Episode Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+body{background:#0f1b33}
+#game{background:radial-gradient(120% 70% at 50% 0%,#1d3366,#0f1b33 70%)}
+#body{flex:1;overflow:auto;padding-bottom:12px}
+</style></head>
+<body>
+<div id="game" class="dark"><div id="body"></div></div>
+
+<style>
+/* episode picker */
+#pick h2{color:#fff;text-align:center;font-size:26px;margin:4px 12px 2px}
+#pick p{color:#cdd9ee;text-align:center;margin:0 12px 12px}
+.eps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:0 12px}
+.ep{border-radius:18px;overflow:hidden;text-align:start;padding:0;background:#fff;box-shadow:0 5px 0 #0005;display:flex;flex-direction:column;min-height:0}
+.ep .art{height:92px;display:grid;place-items:center;font-size:40px;letter-spacing:4px;background-size:cover;background-position:center}
+.ep .tx{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px}
+.ep b{font-size:17px;line-height:1.15}
+.ep span{font-size:13px;color:#5b6b8c}
+.ep i{font-style:normal;font-size:12px;color:#1d4e89;font-weight:600;margin-top:4px}
+/* question view */
+#scene{position:relative;margin:4px 12px 0;border-radius:18px;overflow:hidden;aspect-ratio:16/10;border:4px solid #d4a73a;box-shadow:0 8px 0 #0005;background:#000}
+#scene img{width:100%;height:100%;object-fit:cover;display:block;animation:kb 9s ease-out forwards}
+@keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
+#scene .art{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(54px,17vw,92px);letter-spacing:8px}
+#scene .tag{position:absolute;top:10px;inset-inline-start:10px;background:#0f1b33cc;color:#ffc94a;font-weight:700;font-size:13px;padding:4px 10px;border-radius:99px}
+#scene .bub{position:absolute;inset-inline:10px;bottom:10px;background:#fff;border-radius:16px;padding:8px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 4px 0 #0003}
+.av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#14213d;font-size:15px}
+.bub .ln{font-size:clamp(16px,4.6vw,20px);font-weight:700;line-height:1.2}
+.ln b{color:#e63946}
+#qbox{margin:12px 12px 0;text-align:center;color:#fff}
+#qbox .q{font-size:clamp(19px,5.2vw,23px);font-weight:700}
+#qbox .q b{color:#ffc94a}
+#prog{display:flex;gap:5px;justify-content:center;margin:10px 0 0}
+#prog i{width:22px;height:6px;border-radius:3px;background:#ffffff33}#prog i.ok{background:#2bb673}#prog i.no{background:#e63946}#prog i.now{background:#fff}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}
+.opt{font-size:19px;min-height:52px}
+</style>
+<script src="common.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const SP={ALEXA:'#ffc94a',SAM:'#7bd88f',ALEX:'#ffc94a',NATALIA:'#ff8fa3',TOM:'#9ad0ff'};
+// q: [speaker, prompt (___ = blank), answer, wrong answers, full sentence, scene emojis, photo]
+const E=[
+ {id:'have',t:'Have got or Has got?',s:'Alex & Sam at the café ☕',bg:'linear-gradient(135deg,#f6d6a8,#c98f5a)',em:'☕📚',
+  tip:{ru:'I / you / we / they → have got · he / she / it → has got · Нет: haven\'t / hasn\'t got · Вопрос: Have / Has … got?',
+   ar:'I / you / we / they ← have got · he / she / it ← has got · النفي: haven\'t / hasn\'t got · السؤال: Have / Has … got؟',
+   en:"I / you / we / they → have got · he / she / it → has got · Negative: haven't / hasn't got · Question: Have / Has … got?"},
+  q:[['ALEX','I ___ so much work today.',"'ve got",["has got","haven't got"],"I've got so much work today.",'💼📚😩'],
+   ['SAM','Me too. I ___ any free time.',"haven't got",["hasn't got","have got"],"Me too. I haven't got any free time.",'⏰😓'],
+   ['ALEX','But my friend ___ an idea!','has got',['have got',"haven't got"],'But my friend has got an idea!','💡👩'],
+   ['SAM','Oh, come on! ___ you got a better idea?','Have',['Has','Do'],'Oh, come on! Have you got a better idea?','🤔💭'],
+   ['ALEX','Yes, I ___: coffee!','have',['has','do'],'Yes, I have: coffee!','☕✨'],
+   ['SAM','Coffee? ___ your friend got time for coffee?','Has',['Have','Does'],'Coffee? Has your friend got time for coffee?','☕⏰'],
+   ['ALEX','No, she ___. But we have!',"hasn't",["haven't","doesn't"],"No, she hasn't. But we have!",'🙅‍♀️😄'],
+   ['SAM','Perfect! We ___ a plan!',"'ve got",["'s got",'has got'],"Perfect! We've got a plan!",'☕☕🎉']]},
+ {id:'dubai',t:'What Is Natalia Doing?',s:'Present Continuous in Dubai 🌴',bg:'url(img/dubai_coffee2.jpg) center/cover',bg2:'linear-gradient(160deg,#ffd6a5,#48cae4)',em:'',
+  tip:{ru:'Сейчас: am / is / are + глагол-ing. Каждый день — Present Simple (teaches, drinks).',
+   ar:'الآن: am / is / are + الفعل + ing. كل يوم ← المضارع البسيط (teaches, drinks).',
+   en:'Right now: am / is / are + verb-ing. Every day → Present Simple (teaches, drinks).'},
+  q:[['','Look! Natalia ___ Arabic coffee.','is drinking',['drinks every day','drinking'],'Look! Natalia is drinking Arabic coffee.','','dubai_coffee1'],
+   ['','Is she drinking tea? No, she ___.',"isn't",["doesn't","aren't"],"Is she drinking tea? No, she isn't.",'','dubai_coffee2'],
+   ['','We ___ in Al Seef, next to Dubai Creek.','are',['is','am'],'We are in Al Seef, next to Dubai Creek.','','dubai_alseef'],
+   ['','Good morning, Dubai! The sun ___.','is rising',['rises','rising'],'Good morning, Dubai! The sun is rising.','','dubai_sunset'],
+   ['','The boats ___ the water.','are crossing',['is crossing','crossing'],'The boats are crossing the water.','⛵🌊🚤'],
+   ['','___ she swimming with a dolphin? Yes, she is!','Is',['Does','Are'],'Is she swimming with a dolphin? Yes, she is!','🐬🏊‍♀️'],
+   ['','Natalia and her friends ___ on the dunes.','are walking',['is walking','walks'],'Natalia and her friends are walking on the dunes.','🏜️🚶‍♀️🚶'],
+   ['','Every day, Natalia ___ English.','teaches',['is teaching','teach'],'Every day, Natalia teaches English.','','dubai_smile'],
+   ['','The clouds ___ orange. What a sky!','are',['is','am'],'The clouds are orange. What a sky!','','dubai_sky']]},
+ {id:'wallet',t:'My Wallet Hates Shopping!',s:'Present Simple at Al Seef 🛍️',bg:'linear-gradient(135deg,#ffcad4,#e5989b)',em:'👛🛍️',
+  tip:{ru:'he / she / it → глагол + s · don\'t / doesn\'t + глагол без -s · Вопрос: Do / Does … ?',
+   ar:'he / she / it ← الفعل + s · don\'t / doesn\'t + الفعل من غير s · السؤال: Do / Does … ؟',
+   en:"he / she / it → verb + s · don't / doesn't + verb with no -s · Question: Do / Does … ?"},
+  q:[['NATALIA','My wallet ___ shopping!','hates',['hate','is hate'],'My wallet hates shopping!','👛😠🛍️'],
+   ['ALEXA',"No, I ___ need another bag.","don't",["doesn't","not"],"No, I don't need another bag.",'🛍️🛍️🛍️🛍️🛍️'],
+   ['SAM','___ your sister like scarves?','Does',['Do','Is'],'Does your sister like scarves?','🧣❓'],
+   ['ALEXA','She ___ in Dubai.','lives',['live','living'],'She lives in Dubai.','🏙️🏠'],
+   ['SAM','How much ___ it cost?','does',['do','is'],'How much does it cost?','🧣💰'],
+   ['ALEXA','It ___ eighty dirhams!','costs',['cost','costing'],'It costs eighty dirhams!','💵8️⃣0️⃣'],
+   ['ALEXA','I ___ take photos. Every time!','always',['never','sometimes'],'I always take photos. Every time!','📸✨'],
+   ['NATALIA',"She doesn't ___ shopping.",'like',['likes','liking'],"She doesn't like shopping.",'🙅‍♀️🛒']]},
+ {id:'order',t:'English Word Order',s:'Who → Action → What 🟦🔺',bg:'linear-gradient(135deg,#bde0fe,#a2d2ff)',em:'🟦🔺⬜',
+  tip:{ru:'Порядок: кто? → действие → что? · Вопрос: Do / Does → кто? → действие?',
+   ar:'الترتيب: مين؟ ← الفعل ← إيه؟ · السؤال: Do / Does ← مين؟ ← الفعل؟',
+   en:'Order: who? → action → what? · Question: Do / Does → who? → action?'},
+  q:[['NATALIA','Which one means: Alexa likes shopping very much?','Alexa loves shopping.',['Shopping loves Alexa.','Loves Alexa shopping.'],'Alexa loves shopping.','👩‍🦰❤️🛍️'],
+   ['NATALIA','Which is correct?','I want coffee.',['Coffee I want.','I coffee want.'],'I want coffee.','☕🟦🔺'],
+   ['NATALIA','Which is correct?','Alexa likes this yellow sofa.',['Alexa this yellow sofa likes.','Likes Alexa this yellow sofa.'],'Alexa likes this yellow sofa.','🛋️💛'],
+   ['ALEXA','I call ___ every morning!','him',['he','his'],'I call him every morning!','📱☀️'],
+   ['NATALIA','Which is correct?',"She doesn't like coffee.",['She not likes coffee.',"She doesn't coffee like."],"She doesn't like coffee.",'🙅‍♀️☕'],
+   ['NATALIA','Which is correct?','Do you like shopping?',['You like shopping do?','Like you shopping?'],'Do you like shopping?','❓🛍️'],
+   ['NATALIA','Which is correct?','Where does she live?',['Where she does live?','Where lives she?'],'Where does she live?','📍🏠'],
+   ['NATALIA','The order in English is…','Who → Action → What',['Action → Who → What','What → Who → Action'],'Who, action, what.','🟦➡️🔺➡️⬜']]},
+ {id:'him',t:'HE or HIM? Christmas at 6 AM!',s:'Object pronouns 🎄',bg:'linear-gradient(135deg,#7a1630,#3d0a18)',em:'🎄⏰',
+  tip:{ru:'Перед глаголом: I, you, he, she, it, we, they · После глагола и предлога: me, you, him, her, it, us, them',
+   ar:'قبل الفعل: I, you, he, she, it, we, they · بعد الفعل وحرف الجر: me, you, him, her, it, us, them',
+   en:'Before the verb: I, you, he, she, it, we, they · After a verb or preposition: me, you, him, her, it, us, them'},
+  q:[['SAM','Look at my cat! — I can see ___!','her',['she','hers'],'I can see her!','🐈🛋️💛'],
+   ['SAM','Why do you call ___ at 6 AM?!','me',['I','my'],'Why do you call me at 6 AM?!','⏰😫📱'],
+   ['ALEXA','My friends Tom and Anna are at the airport. Can you help ___?','me',['I','my'],'Can you help me?','✈️🧳'],
+   ['SAM','How can I help ___?','you',['your','yours'],'How can I help you?','🤝❓'],
+   ['ALEXA',"Let's go and meet ___!",'them',['they','their'],"Let's go and meet them!",'✈️👫'],
+   ['SAM','OK… Do ___ have presents for us?','they',['them','their'],'Do they have presents for us?','🎁❓'],
+   ['ALEXA','No, but I have a Christmas present for ___!','you',['your','yours'],'No, but I have a Christmas present for you!','🎁🎄'],
+   ['SAM','Is it an alarm clock? Please, don\'t give ___ one!','me',['I','my'],"Is it an alarm clock? Please, don't give me one!",'⏰😱']]},
+ {id:'shorts',t:'My Feet Hurt! & Children',s:'From the Shorts 📱',bg:'linear-gradient(135deg,#caffbf,#9bf6ff)',em:'🦶🧒',
+  tip:{ru:'one foot → two feet · one child → two children (без -s!) · Много → are / hurt (без -s)',
+   ar:'one foot ← two feet · one child ← two children (من غير s!) · الجمع ← are / hurt (من غير s)',
+   en:'one foot → two feet · one child → two children (no -s!) · More than one → are / hurt (no -s)'},
+  q:[['NATALIA','Oh! My feet ___.','hurt',['hurts','hurting'],'Oh! My feet hurt.','🦶🦶😣'],
+   ['NATALIA','one foot, two ___','feet',['foots','feets'],'one foot, two feet','🦶➡️🦶🦶'],
+   ['NATALIA','I have three ___.','children',['childrens','childs'],'I have three children.','🧒🧒🧒'],
+   ['NATALIA','The children ___ playing.','are',['is','am'],'The children are playing.','🧒⚽🧒'],
+   ['NATALIA','one child, two ___','children',['childs','childrens'],'one child, two children','🧒➡️🧒🧒'],
+   ['NATALIA','My foot ___. (only one)','hurts',['hurt','hurting'],'My foot hurts.','🦶😣']]}];
+const TX={ru:{pick:'Выбери выпуск',pd:'Вопросы из наших уроков на YouTube',n:'вопросов',best:'Лучший'},ar:{pick:'اختار الحلقة',pd:'أسئلة من دروسنا على يوتيوب',n:'سؤال',best:'الأعلى'},en:{pick:'Choose an episode',pd:'Questions from our YouTube lessons',n:'questions',best:'Best'}};
+const body=$('#body');let ep,order,n,res,busy;
+const bestOf=id=>{try{return +localStorage.getItem('sl-ep-'+id)||0}catch(e){return 0}};
+function picker(){const x=TX[G.lang];G.running=true;
+ body.innerHTML=`<div id="pick"><h2>🎬 ${x.pick}</h2><p dir="${G.dir()}">${x.pd}</p><div class="eps">${E.map((e,i)=>`<button class="ep" data-i="${i}"><div class="art" style="background:${e.bg}">${e.em}</div><div class="tx"><b>${e.t}</b><span>${e.s}</span><i>${e.q.length} ${x.n} · ⭐ ${x.best}: ${bestOf(e.id)}</i></div></button>`).join('')}</div></div>`;
+ body.querySelectorAll('.ep').forEach(b=>b.onclick=()=>begin(+b.dataset.i))}
+function begin(i){ep=E[i];order=G.shuffle(ep.q.map((_,k)=>k));n=0;res=[];G.lives=3;G.hud();ask()}
+const key=k=>'e_'+ep.id+'_'+(k+1);
+function scene(q){const[sp,pr,,,,em,img]=q,line=G.esc(pr).replace('___','<b>___</b>');
+ const art=img?`<img src="img/${img}.jpg" alt="">`:`<div class="art" style="background:${ep.bg2||ep.bg};${sp?'padding-bottom:24%':''}">${em||ep.em}</div>`;
+ const bub=sp?`<div class="bub"><span class="av" style="background:${SP[sp]||'#ffc94a'}">${sp[0]}</span><span class="ln"><small style="display:block;font-size:12px;color:#5b6b8c">${sp}</small>${line}</span></div>`:'';
+ return{art,bub,line}}
+function ask(){busy=false;const k=order[n],q=ep.q[k],sc=scene(q);G.hud();
+ body.innerHTML=`<div id="scene">${sc.art}<span class="tag">🎬 ${G.esc(ep.t)}</span>${sc.bub}</div>
+ <div id="qbox">${q[0]?'':`<div class="q">${sc.line}</div>`}<div id="prog">${order.map((_,j)=>`<i class="${j<n?(res[j]?'ok':'no'):j===n?'now':''}"></i>`).join('')}</div></div>
+ <div class="opts" id="opts"></div><div class="tip" id="tip"></div>`;
+ G.shuffle([q[2],...q[3]]).forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>answer(b,o,k);$('#opts').appendChild(b)});}
+function answer(b,o,k){if(busy||!G.running)return;busy=true;const q=ep.q[k],ok=o===q[2];res[n]=ok;
+ if(ok){b.classList.add('ok');G.right(15);G.praise([[key(k),q[4]]])}
+ else{b.classList.add('no');[...$('#opts').children].find(x=>x.textContent===q[2]).classList.add('ok');
+  G.tip($('#tip'),'✓ '+q[4]+'  ·  '+ep.tip[G.lang]);G.oops([[key(k),q[4]]]);if(G.wrong())return}
+ n++;setTimeout(()=>{if(!G.running)return;if(n<order.length)ask();else done()},ok?1900:4200)}
+function done(){const good=res.filter(Boolean).length;G.score+=good===order.length?50:0;
+ try{const k='sl-ep-'+ep.id;if(G.score>(+localStorage.getItem(k)||0))localStorage.setItem(k,G.score)}catch(e){}G.end(good===order.length)}
+G.init({key:'episodes',title:'Episode',accent:'Quiz',emoji:'🎬',sub:'Questions from our YouTube lessons',lives:3,cert:'Episode Expert 🎬',
+ levelText:()=>ep?(n+1>(order||[]).length?order.length:n+1)+' / '+order.length:'🎬',
+ endTitle:win=>win?'Perfect <span>episode!</span> 🏆':`${res.filter(Boolean).length} / ${order.length} <span>✓</span>`,
+ how:{ru:'Вопросы из наших выпусков: Alex и Sam в кафе, Наталия в Дубае, кошелёк, порядок слов и HE or HIM. Выбери выпуск!',
+  ar:'أسئلة من حلقاتنا: أليكس وسام في الكافيه، ناتاليا في دبي، المحفظة، ترتيب الكلمات، وHE or HIM. اختار الحلقة!',
+  en:'Questions from our episodes: Alex and Sam at the café, Natalia in Dubai, the wallet, word order and HE or HIM. Pick an episode!'},
+ audio:E.flatMap(e=>e.q.map((_,i)=>'e_'+e.id+'_'+(i+1))),start(){ep=null;picker()}});
+}
+</script>
+</body></html>

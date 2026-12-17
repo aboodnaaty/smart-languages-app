@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Square or Box?</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+body{background:#5a1024}
+#game{background:radial-gradient(circle at 50% 25%,#8a1f3c,#3d0a18)}
+.flake{position:absolute;top:-10px;border-radius:50%;background:#fff;opacity:.55;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh)}}
+.card{border:3px solid #ffc94a}
+.pr{color:#b8860b;border-bottom:4px solid #ffc94a;padding:0 2px}
+#bar{height:10px;margin:10px 14px 0;background:#ffffff26;border-radius:99px;overflow:hidden;position:relative;z-index:4}
+#bar i{display:block;height:100%;width:100%;background:#ffc94a;border-radius:99px}
+#ask{color:#ffe7b0;text-align:center;font-weight:600;margin:12px 12px 4px;position:relative;z-index:4}
+#picks{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:6px 14px;position:relative;z-index:4}
+.pick{display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 8px 14px;border-radius:22px;color:#fff;min-height:170px;box-shadow:0 6px 0 #0005;transition:transform .12s}
+.pick:active{transform:translateY(3px)}
+.pick b{font-size:22px;letter-spacing:.5px}.pick small{font-size:14px;opacity:.9;font-weight:500}
+#bS{background:#1e3a8a}#bO{background:#14532d}
+.sq{width:70px;height:70px;background:#3b82f6;border:8px solid #93c5fd;border-radius:6px}
+.bx{width:78px;height:66px;border:8px solid #6ee7a0;border-top:0;background:linear-gradient(#0000 30%,#22c55e 30%);border-radius:0 0 8px 8px;position:relative}
+.bx::before,.bx::after{content:"";position:absolute;top:-6px;width:26px;height:8px;background:#6ee7a0;border-radius:4px}
+.bx::before{left:-24px;transform:rotate(-30deg)}.bx::after{right:-24px;transform:rotate(30deg)}
+.pick.ok{background:#2bb673!important}.pick.no{background:#e63946!important}
+#sam{position:absolute;inset:60px 0 0 0;z-index:12;background:#3d0a18f2;display:flex;flex-direction:column;padding:6px 14px 14px;gap:10px;overflow:auto}
+#sam[hidden]{display:none}
+#sam h2{margin:0;color:#ffc94a;text-align:center;font-size:26px}
+#sam img{width:100%;border-radius:16px;border:3px solid #ffc94a;aspect-ratio:16/9;object-fit:cover}
+.bub{background:#fff;border-radius:16px;padding:10px 12px;font-weight:600;font-size:18px}
+.bub small{display:block;color:#5b6b8c;font-size:13px;font-weight:600}
+.bub.s{background:#e0edff}
+#sOpts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#sOpts .opt{min-height:54px;font-size:20px}
+#sTip{background:#fff7e0;border-radius:14px;padding:8px 12px;font-size:15px}
+#sTip:empty{display:none}
+</style></head>
+<body>
+<div id="game" class="dark">
+  <div class="card"><small id="lbl">Square or box?</small><div class="big-t" id="sent">&nbsp;</div></div>
+  <div id="bar"><i id="fill"></i></div>
+  <div id="ask"></div>
+  <div id="picks">
+    <button class="pick" id="bS"><span class="sq"></span><b>SQUARE</b><small>subject · before the verb</small></button>
+    <button class="pick" id="bO"><span class="bx"></span><b>BOX</b><small>object · after the verb</small></button>
+  </div>
+  <div class="tip" id="tip"></div>
+  <div id="sam" hidden>
+    <h2>🎄 Be Sam!</h2>
+    <img id="sImg" alt="Alexa calls Sam at 6 AM">
+    <div class="bub"><small>ALEXA</small><span id="sA"></span></div>
+    <div class="bub s"><small>SAM (you)</small><span id="sS"></span></div>
+    <div id="sOpts"></div>
+    <div id="sTip"></div>
+  </div>
+</div>
+<script src="common.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+// sentence with the pronoun in [ ], and S = square (subject), O = box (object after a verb), P = box (after a preposition)
+const Q=[['[I] call him every morning.','S'],['I call [him] every morning.','O'],['[She] has a cat.','S'],['I can see [her].','O'],
+ ['Why do you call [me] at 6 AM?','O'],['Do they have presents for [us]?','P'],['[They] have presents.','S'],["Please don't give [me] one!",'O'],
+ ['How can [I] help you?','S'],['How can I help [you]?','O'],['[He] sees them.','S'],['He sees [them].','O'],['Come with [me]!','P'],
+ ['Look at [her]!','P'],['[You] call me at 6 AM!','S'],['Alexa calls [him].','O'],["Let's go and meet [them]!",'O'],['[They] are at the airport.','S'],
+ ['I have a present for [you].','P'],['Sam loves [it].','O'],['[It] is Christmas time!','S'],["Don't call [us] at 6 AM!",'O'],['[We] meet them at the airport.','S'],
+ ['Can you help [me]?','O'],['[She] calls Sam every morning.','S'],['Talk to [them]!','P']];
+// Alexa's image, Alexa's line (audio L1/3/5/7), Sam's line with ___ (audio L2/4/6/8), answer, wrong options
+const SAM=[[1,'Good morning, Sam! Look at my cat!','I can see her! Why do you call ___ at 6 AM?!','me',['I','my']],
+ [3,'My friends Tom and Anna are at the airport. Can you help me?','How can I help ___?','you',['your','yours']],
+ [5,"Let's go and meet them!",'OK… Do they have presents for ___?','us',['we','our']],
+ [7,'No, but I have a Christmas present for you!',"Is it an alarm clock? Please, don't give ___ one!",'me',['I','my']]];
+const TX={ru:['Где это слово? Квадрат или коробка?','Время вышло!','Квадрат = подлежащее: кто делает действие. Стоит ПЕРЕД глаголом.','Коробка = дополнение: стоит ПОСЛЕ глагола.','Коробка: после предлога (for, with, at, to) — всегда объектное местоимение.','Ответь как Сэм!','Правильно: '],
+ ar:['الكلمة دي مكانها فين؟ المربع ولا الصندوق؟','الوقت خلص!','المربع = الفاعل: اللي بيعمل الفعل، وبييجي قبل الفعل.','الصندوق = المفعول به: بييجي بعد الفعل.','الصندوق: بعد حرف الجر (for, with, at, to) دايمًا ضمير مفعول به.','رد زي سام!','الصح: '],
+ en:['Where does this word go? Square or box?','Time is up!','Square = subject: who does the action. It comes BEFORE the verb.','Box = object: it comes AFTER the verb.','Box: after a preposition (for, with, at, to) we always use an object pronoun.','Answer like Sam!','Correct: ']};
+const game=$('#game');
+for(let i=0;i<18;i++){const f=document.createElement('div');f.className='flake';const s=2+Math.random()*4;f.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s}px;animation-duration:${7+Math.random()*8}s;animation-delay:${-Math.random()*14}s`;game.appendChild(f)}
+const plain=t=>t.replace(/[\[\]]/g,'');
+const html=t=>G.esc(t).replace(/\[(.*?)\]/,'<span class="pr">$1</span>');
+let deck=[],qi,q,busy=false,t0=0,limit=6,raf=0,samI=0,streak=0;const tip=$('#tip');
+const WIN=28;
+function timeLimit(){return Math.max(2.6,6-G.done*.12)}
+function round(){if(!G.running)return;busy=false;
+ if(streak>=5&&samI<SAM.length){streak=0;return samRound()}
+ if(!deck.length)deck=G.shuffle(Q.map((_,i)=>i));qi=deck.pop();q=Q[qi];
+ $('#lbl').textContent='Square or box?';$('#sent').innerHTML=html(q[0]);G.tip(tip,'');
+ const a=$('#ask');a.textContent=TX[G.lang][0];a.dir=G.dir();
+ document.querySelectorAll('.pick').forEach(b=>b.classList.remove('ok','no'));
+ limit=timeLimit();t0=performance.now();cancelAnimationFrame(raf);tick()}
+function tick(){if(!G.running||busy)return;const left=1-(performance.now()-t0)/(limit*1000);
+ $('#fill').style.width=Math.max(left,0)*100+'%';$('#fill').style.background=left<.3?'#e63946':'#ffc94a';
+ if(left<=0)return answer(null);raf=requestAnimationFrame(tick)}
+const why=()=>TX[G.lang][q[1]==='S'?2:q[1]==='O'?3:4];
+function answer(k){if(busy||!G.running)return;busy=true;cancelAnimationFrame(raf);
+ const good=q[1]==='S'?'S':'O',bt=k&&$('#b'+k);
+ if(k===good){bt.classList.add('ok');const fast=1-(performance.now()-t0)/(limit*1000);G.right(10+Math.round(fast*10)+(G.level()-1)*5);streak++;
+  const r=bt.getBoundingClientRect(),g=game.getBoundingClientRect();G.fx('+'+(10+Math.round(fast*10)),r.left-g.left+r.width/2,r.top-g.top);
+  G.tip(tip,why());G.praise([['sb'+(qi+1),plain(q[0])]]);
+  if(G.done>=WIN)return setTimeout(()=>G.end(true),1800);setTimeout(round,1900)}
+ else{if(bt)bt.classList.add('no');$('#b'+good).classList.add('ok');streak=0;
+  G.tip(tip,(k?'':'⏰ '+TX[G.lang][1]+' ')+why());G.oops([['sb'+(qi+1),plain(q[0])]]);
+  if(!G.wrong())setTimeout(round,3400)}}
+$('#bS').onclick=()=>answer('S');$('#bO').onclick=()=>answer('O');
+function samRound(){busy=false;const s=SAM[samI],box=$('#sam');$('#sImg').src='img/ep5_'+s[0]+'.jpg';
+ $('#sA').textContent=s[1];$('#sS').innerHTML=G.esc(s[2]).replace('___','<span class="pr">___</span>');
+ const st=$('#sTip');st.textContent=TX[G.lang][5];st.dir=G.dir();box.hidden=false;$('#fill').style.width='100%';
+ G.say([['ep5_L'+s[0],s[1]]]);
+ const o=$('#sOpts');o.innerHTML='';G.shuffle([s[3],...s[4]]).forEach(w=>{const b=document.createElement('button');b.className='opt';b.textContent=w;b.onclick=()=>samPick(b,w);o.appendChild(b)})}
+function samPick(b,w){if(busy||!G.running)return;busy=true;const s=SAM[samI],full=s[2].replace('___',s[3]);
+ $('#sS').innerHTML=G.esc(s[2]).replace('___','<span class="pr">'+G.esc(s[3])+'</span>');
+ const st=$('#sTip');st.dir=G.dir();
+ if(w===s[3]){b.classList.add('ok');G.right(30);st.textContent='✓ '+full;G.praise([['ep5_L'+(s[0]+1),full]]);samI++;
+  setTimeout(()=>{$('#sam').hidden=true;G.done>=WIN?G.end(true):round()},3600)}
+ else{b.classList.add('no');[...$('#sOpts').children].find(x=>x.textContent===s[3]).classList.add('ok');st.textContent=TX[G.lang][6]+full;
+  G.oops([['ep5_L'+(s[0]+1),full]]);samI++;const over=G.wrong();if(!over)setTimeout(()=>{$('#sam').hidden=true;round()},4200)}}
+G.init({key:'squarebox',title:'Square or',accent:'Box?',emoji:'📦',sub:'Episode 5 · HE or HIM?',lives:3,cert:'Square & Box Master 📦',
+ levelText:()=>'⏱ '+timeLimit().toFixed(1)+'s',
+ how:{ru:'Квадрат — кто делает действие (I, he, she…), стоит перед глаголом. Открытая коробка — после глагола или предлога (me, him, her…). Отвечай быстро: чем быстрее, тем больше очков! После 5 правильных ответов — говори как Сэм.',
+  ar:'المربع = الفاعل (I, he, she…) وبييجي قبل الفعل. الصندوق المفتوح = المفعول به (me, him, her…) بعد الفعل أو حرف الجر. جاوب بسرعة: كل ما تسرع النقط تزيد! وبعد كل 5 إجابات صح، رد زي سام.',
+  en:'The square is the subject (I, he, she…): before the verb. The open box is the object (me, him, her…): after a verb or preposition. Answer fast for more points! After 5 right answers, answer like Sam.'},
+ audio:Q.map((_,i)=>'sb'+(i+1)).concat([1,2,3,4,5,6,7,8].map(i=>'ep5_L'+i)),
+ start(){deck=[];samI=0;streak=0;$('#sam').hidden=true;round()}});
+}
+</script>
+</body></html>

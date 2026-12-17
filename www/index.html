@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Smart Languages Games</title>
+<meta name="claude:search" content="A games hub for English learners with eleven colourful mini-games, including worksheet practice for spelling animals and toys, and: catching pronoun snowballs, sorting pronouns into a square or a box against the clock, building sentences on a train, popping plural bubbles, memory cards, listening quizzes, spotting mistakes, an am/is/are conveyor belt, riddles and a grammar boss battle. Players pick Russian, Arabic or English explanations and see their best score for each game. Similar to a kids' language-learning arcade or game menu.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#14213d;--gold:#ffc94a;--red:#e63946}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:#14213d;color:#fff;font:16px/1.45 Fredoka,"Noto Sans Arabic",system-ui,sans-serif}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:radial-gradient(130% 90% at 50% 0%,#2a4d8f,#14213d 75%);padding:28px 16px 22px;text-align:center}
+header h1{font-size:clamp(36px,9vw,52px);line-height:1.05;margin:0}
+header h1 span{color:var(--gold)}
+header p{margin:8px auto 16px;color:#cdd9ee;max-width:520px;font-size:17px}
+.langs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.langs button{background:#ffffff1f;color:#fff;border-radius:99px;padding:10px 18px;min-height:44px;font-weight:600;font-size:16px}
+.langs button.on{background:var(--gold);color:var(--ink)}
+.icons{font-size:30px;letter-spacing:6px;margin-top:14px}
+</style>
+<header>
+  <h1>Smart Languages <span>Games</span></h1>
+  <p id="lead">Play, learn and practise English with Natalia!</p>
+  <div class="langs" id="langs"><button data-l="ru">Русский</button><button data-l="ar">العربية</button><button data-l="en">English</button></div>
+  <div class="icons" aria-hidden="true">🎬🧸🎄🚂🫧🃏🎧🔍🛒🕵️⚔️</div>
+</header>
+
+<style>
+main{max-width:1000px;margin:0 auto;padding:18px 14px 30px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.g{position:relative;text-align:start;border-radius:22px;padding:16px 14px 14px;color:#fff;min-height:170px;display:flex;flex-direction:column;gap:4px;box-shadow:0 6px 0 #0004;transition:transform .15s}
+.g:hover{transform:translateY(-3px)}.g:active{transform:translateY(2px)}
+.g .e{font-size:44px;line-height:1}
+.g b{font-size:21px;line-height:1.15;margin-top:6px}
+.g .t{font-size:14px;opacity:.92}
+.g .tn{font-size:15px;font-weight:700;color:#ffe08a;line-height:1.2}
+.g .best{margin-top:auto;font-size:13px;background:#0003;border-radius:99px;padding:3px 10px;align-self:flex-start}
+footer{text-align:center;padding:10px 16px 34px;color:#9fb0cf;font-size:14px}
+footer a{color:var(--gold);font-weight:600}
+#play{position:fixed;inset:0;z-index:50;background:#000;display:none}
+#play.on{display:block}
+#play iframe{width:100%;height:100%;border:0;display:block}
+</style>
+<style>
+#me{background:#ffffff10;border-radius:22px;padding:16px;margin-bottom:18px}
+#me h2{margin:0 0 10px;font-size:24px}
+.tot{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tot div{flex:1;min-width:120px;background:#ffffff14;border-radius:16px;padding:10px 12px}
+.tot b{display:block;font-size:30px;color:var(--gold);line-height:1.1}
+.tot span{font-size:14px;color:#cdd9ee}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:6px;align-items:center;font-size:15px;padding:6px 8px;border-radius:10px}
+.row:nth-child(even){background:#ffffff0d}
+.row.h{color:#9fb0cf;font-size:13px}
+.row b{color:var(--gold)}
+#note{font-size:13px;color:#9fb0cf;margin:10px 0 0}
+#nf{margin:0 0 14px}#nf label{display:block;font-size:14px;color:#cdd9ee;margin-bottom:6px}
+.nrow{display:flex;gap:8px}.nrow input{flex:1;font:inherit;font-size:16px;padding:10px 14px;border-radius:14px;border:2px solid #ffffff33;background:#ffffff14;color:#fff;min-height:46px}
+.nrow input:focus{outline:none;border-color:var(--gold)}
+.nrow button{background:var(--gold);color:var(--ink);border-radius:14px;padding:0 18px;font-weight:700;min-height:46px}
+</style>
+<main>
+<button id="daily"><span class="f">🔥</span><span><b id="dT">Daily challenge</b><span id="dS"></span></span><span class="go" id="dG">▶</span></button>
+<section id="me"><h2 id="meT">⭐ My scores</h2>
+<form id="nf"><label for="nm" id="nmL">Your name (optional)</label><div class="nrow"><input id="nm" maxlength="24" autocomplete="nickname"><button id="nmB" type="submit">Save</button></div></form><div class="tot" id="tot"></div><div class="rows" id="rows"></div><p id="note"></p></section>
+<style>
+#daily{width:100%;display:flex;align-items:center;gap:14px;text-align:start;background:linear-gradient(120deg,#ffb347,#ff6b35 55%,#e63946);color:#fff;border-radius:22px;padding:16px;margin-bottom:16px;box-shadow:0 6px 0 #0004}
+#daily .f{font-size:52px;line-height:1}
+#daily b{display:block;font-size:23px;line-height:1.15}
+#daily span{font-size:15px;opacity:.95}
+#daily .go{margin-inline-start:auto;background:#fff;color:#e63946;border-radius:14px;padding:10px 14px;font-weight:700;flex:none}
+</style>
+<div id="grid"></div></main>
+<footer><span id="foot">New lessons every week on</span> <a href="https://www.youtube.com/@nataliasmartlanguagues" target="_blank" rel="noopener">YouTube · Smart Languages with Natalia</a></footer>
+<div id="play"></div>
+
+<script>
+{
+const GAMES=[
+ ['episodes','🎬','Episode Quiz','#7a1630',{ru:'Вопросы из наших выпусков',ar:'أسئلة من حلقات القناة',en:'Questions from our episodes'}],
+ ['practice','🧸','Animals and Toys','#0d7377',{ru:'Наши рабочие листы',ar:'أوراق الشغل بتاعتنا',en:'Our worksheets'}],
+ ['snowball','🎄','Snowball Pronouns','#1d3570',{ru:'he или him? Лови снежки',ar:'he ولا him؟ التقط كرات التلج',en:'he or him? Catch the snowballs'}],
+ ['squarebox','📦','Square or Box?','#8a1f3c',{ru:'I или ME? Квадрат или коробка',ar:'I ولا ME؟ المربع ولا الصندوق',en:'I or ME? Square or box'}],
+ ['train','🚂','Word Train','#e76f51',{ru:'Собери предложение',ar:'رتّب كلمات الجملة',en:'Build the sentence'}],
+ ['bubbles','🫧','Bubble Pop','#0e8ab0',{ru:'Множественное число',ar:'الجمع: child → children',en:'Plurals: child → children'}],
+ ['memory','🃏','Memory Cards','#7b3fb0',{ru:'Слово + картинка',ar:'الكلمة + الصورة',en:'Word + picture'}],
+ ['listen','🎧','Listen & Choose','#f4842f',{ru:'Слушай и выбирай',ar:'اسمع واختار الصورة',en:'Listen and pick the picture'}],
+ ['mistake','🔍','Spot the Mistake','#2a9d8f',{ru:'Найди и исправь ошибку',ar:'لاقي الغلطة وصلّحها',en:'Find it and fix it'}],
+ ['basket','🛒','Fill the Basket','#2b9348',{ru:'am / is / are · Do / Does',ar:'am / is / are · Do / Does',en:'am / is / are · Do / Does'}],
+ ['riddle','🕵️','Who Am I?','#4a4e69',{ru:'Загадки на английском',ar:'فوازير بالإنجليزي',en:'English riddles'}],
+ ['boss','⚔️','Grammar Boss','#c1121f',{ru:'Битва: все уроки',ar:'معركة: كل الدروس',en:'Battle: every lesson'}]];
+const TX={ru:['Играй, учись и тренируй английский вместе с Наталией!','Новые уроки каждую неделю на','Лучший','⭐ Мои очки','Все очки','Сыграно игр','Побед','Игра','Лучший','Игр','Последний','Очки сохраняются только на этом телефоне.','Сыграй в любую игру — здесь появятся твои очки!','Твоё имя (необязательно)','Сохранить','Сохранено ✓','⭐ Очки: '],
+ ar:['العب واتعلم واتمرّن على الإنجليزي مع ناتاليا!','دروس جديدة كل أسبوع على','أعلى سكور','⭐ سكوري','كل النقط','عدد مرات اللعب','مرات الفوز','اللعبة','الأعلى','مرات','آخر مرة','السكور بيتحفظ على الموبايل ده بس.','العب أي لعبة وسكورك هيظهر هنا!','اسمك (اختياري)','حفظ','اتحفظ ✓','⭐ سكور: '],
+ en:['Play, learn and practise English with Natalia!','New lessons every week on','Best','⭐ My scores','Total points','Games played','Wins','Game','Best','Played','Last','Scores are saved on this phone only.','Play any game and your scores will show up here!','Your name (optional)','Save','Saved ✓','⭐ Scores: ']};
+const TN={episodes:{ru:'Викторина по выпускам',ar:'مسابقة الحلقات'},practice:{ru:'Животные и игрушки',ar:'الحيوانات واللعب'},snowball:{ru:'Снежки и местоимения',ar:'كرات التلج والضمائر'},
+ squarebox:{ru:'Квадрат или коробка?',ar:'مربع ولا صندوق؟'},train:{ru:'Поезд слов',ar:'قطر الكلمات'},bubbles:{ru:'Лопни пузырь',ar:'فرقع الفقاعة'},
+ memory:{ru:'Карточки на память',ar:'كروت الذاكرة'},listen:{ru:'Слушай и выбирай',ar:'اسمع واختار'},mistake:{ru:'Найди ошибку',ar:'لاقي الغلطة'},
+ basket:{ru:'Наполни корзину',ar:'املا السلة'},riddle:{ru:'Кто я?',ar:'أنا مين؟'},boss:{ru:'Босс грамматики',ar:'وحش القواعد'},daily:{ru:'Задание дня',ar:'تحدي اليوم'}};
+const DT={ru:['Задание дня','Сделано сегодня ✓','5 новых вопросов ждут тебя!',n=>`🔥 ${n} подряд · `],
+ ar:['تحدي اليوم','خلّصته النهارده ✓','5 أسئلة جديدة مستنياك!',n=>`🔥 ${n} ورا بعض · `],
+ en:['Daily challenge','Done today ✓','5 new questions are waiting!',n=>`🔥 ${n} in a row · `]};
+const pad=n=>String(n).padStart(2,'0');
+const day=o=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+function daily(){let st={};try{st=JSON.parse(localStorage.getItem('sl-streak')||'{}')}catch(e){}
+ const n=st.last===day(0)||st.last===day(-1)?st.n||0:0,x=DT[lang];$('#daily').dir=lang==='ar'?'rtl':'ltr';
+ $('#dT').textContent=x[0];$('#dS').textContent=(n?x[3](n):'')+(st.last===day(0)?x[1]:x[2])}
+const getName=()=>{try{return localStorage.getItem('sl-name')||''}catch(e){return''}};
+const stats=k=>{try{return JSON.parse(localStorage.getItem('sl-stats-'+k)||'{}')}catch(e){return{}}};
+function mine(){const x=TX[lang],d=lang==='ar'?'rtl':'ltr';$('#me').dir=d;const nm=getName();$('#meT').textContent=nm?x[16]+nm:x[3];
+ $('#nmL').textContent=x[13];$('#nmB').textContent=x[14];if(document.activeElement!==$('#nm'))$('#nm').value=nm;
+ const all=GAMES.map(g=>[g,stats(g[0]),best(g[0])]),played=all.filter(a=>a[1].plays);
+ const sum=(f)=>played.reduce((n,a)=>n+(a[1][f]||0),0);
+ $('#tot').innerHTML=[[sum('total'),x[4]],[sum('plays'),x[5]],[sum('wins'),x[6]]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+ $('#rows').innerHTML=played.length?`<div class="row h"><span>${x[7]}</span><span>${x[8]}</span><span>${x[9]}</span><span>${x[10]}</span></div>`+
+  played.map(([g,s,b])=>`<div class="row"><span>${g[1]} ${g[2]}</span><b>${b}</b><span>${s.plays}</span><span>${s.last}</span></div>`).join(''):`<div>${x[12]}</div>`;
+ $('#note').textContent=played.length?x[11]:''}
+const $=s=>document.querySelector(s);
+let lang='ru';try{lang=localStorage.getItem('sl-lang')||'ru'}catch(e){}
+const best=k=>{try{return +localStorage.getItem('sl-best-'+k)||0}catch(e){return 0}};
+function render(){document.querySelectorAll('#langs button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+ const d=lang==='ar'?'rtl':'ltr';$('#lead').textContent=TX[lang][0];$('#lead').dir=d;$('#foot').textContent=TX[lang][1];
+ $('#grid').innerHTML=GAMES.map(([k,e,n,c,t])=>`<button class="g" data-k="${k}" style="background:${c}"><span class="e">${e}</span><b>${n}</b>${TN[k]&&TN[k][lang]?`<span class="tn" dir="${d}">${TN[k][lang]}</span>`:''}<span class="t" dir="${d}">${t[lang]}</span><span class="best">⭐ ${TX[lang][2]}: ${best(k)}</span></button>`).join('');
+ document.querySelectorAll('.g').forEach(b=>b.onclick=()=>open(b.dataset.k));mine();daily()}
+document.querySelectorAll('#langs button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem('sl-lang',lang)}catch(e){}render()});
+function open(k){const p=$('#play');p.innerHTML=`<iframe src="games/${k}.html" title="Game" allow="autoplay"></iframe>`;p.classList.add('on');document.body.style.overflow='hidden';location.hash=k}
+function close(){const p=$('#play');p.classList.remove('on');p.innerHTML='';document.body.style.overflow='';try{lang=localStorage.getItem('sl-lang')||lang}catch(e){}render();if(location.hash)history.replaceState(null,'',location.pathname+location.search)}
+addEventListener('message',e=>{if(e.data&&e.data.sl==='home')close();if(e.data&&e.data.sl==='score')render()});
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(!k)close()});
+$('#nf').addEventListener('submit',e=>{e.preventDefault();const v=$('#nm').value.replace(/\s+/g,' ').trim().slice(0,24);
+ try{v?localStorage.setItem('sl-name',v):localStorage.removeItem('sl-name')}catch(err){}$('#nm').blur();mine();$('#nmB').textContent=TX[lang][15];setTimeout(()=>$('#nmB').textContent=TX[lang][14],1500)});
+$('#daily').onclick=()=>open('daily');
+render();
+const k0=location.hash.slice(1);if(k0==='daily'||GAMES.some(g=>g[0]===k0))open(k0);
+}
+</script>
+</body>
+</html>

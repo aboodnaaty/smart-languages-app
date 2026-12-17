@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bubble Pop Plurals</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+body{background:#0e5f8a;touch-action:none}
+#game{background:linear-gradient(#3cc6d8,#0e5f8a)}
+#ask b{color:var(--red)}
+#field{position:absolute;inset:0;z-index:2}
+.bub{position:absolute;left:0;top:0;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:19px;color:#fff;text-shadow:0 2px 3px #0006;
+ background:radial-gradient(circle at 30% 28%,#ffffffcc 0 10%,#ffffff33 12%,#7fe3ff44 55%,#ffffff88 70%,#ffffff22 72%);border:2px solid #ffffffaa;cursor:pointer}
+.bub.pop{transition:transform .2s,opacity .2s;opacity:0}
+.bub.ok{background:#2bb673cc}.bub.no{background:#e63946cc}
+.weed{position:absolute;bottom:-10px;width:18px;border-radius:9px 9px 0 0;background:#1f9d55;z-index:1;transform-origin:bottom;animation:sway 3s ease-in-out infinite alternate}
+@keyframes sway{to{transform:rotate(6deg)}}
+#tip{position:absolute;left:0;right:0;bottom:12px;z-index:6}
+</style></head>
+<body>
+<div id="game" class="dark">
+  <div class="card"><small id="lbl">Pop the right plural!</small><div class="big-t" id="ask">&nbsp;</div></div>
+  <div id="field"></div>
+  <div class="tip" id="tip"></div>
+</div>
+<script src="common.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+// [one, many, wrong forms, rule]
+const P=[['child','children',['childs','childrens'],'irr'],['foot','feet',['foots','feets'],'irr'],['tooth','teeth',['tooths','teeths'],'irr'],
+ ['man','men',['mans','mens'],'irr'],['woman','women',['womans','womens'],'irr'],['mouse','mice',['mouses','mices'],'irr'],['goose','geese',['gooses','geeses'],'irr'],
+ ['person','people',['peoples','persones'],'irr'],['sheep','sheep',['sheeps','sheepes'],'same'],['reindeer','reindeer',['reindeers','reindeeres'],'same'],
+ ['baby','babies',['babys','babyes'],'ies'],['city','cities',['citys','cityes'],'ies'],['box','boxes',['boxs','boxies'],'es'],['bus','buses',['buss','busies'],'es'],
+ ['watch','watches',['watchs','watchies'],'es'],['knife','knives',['knifes','knifs'],'ves'],['leaf','leaves',['leafs','leafes'],'ves']];
+const R={ru:{irr:(a,b)=>`Исключение! Запомни: one ${a} — two ${b}.`,same:(a,b)=>`Это слово не меняется: one ${a} — two ${b}.`,ies:(a,b)=>`Согласная + y → ies: ${a} → ${b}.`,es:(a,b)=>`После s, x, ch, sh добавляем -es: ${a} → ${b}.`,ves:(a,b)=>`f / fe → ves: ${a} → ${b}.`,miss:'Правильный пузырь улетел!'},
+ ar:{irr:(a,b)=>`كلمة شاذة! احفظها: one ${a} — two ${b}.`,same:(a,b)=>`الكلمة دي ما بتتغيرش: one ${a} — two ${b}.`,ies:(a,b)=>`حرف ساكن + y تبقى ies: ${a} ← ${b}.`,es:(a,b)=>`بعد s, x, ch, sh نضيف es: ${a} ← ${b}.`,ves:(a,b)=>`f / fe تبقى ves: ${a} ← ${b}.`,miss:'الفقاعة الصح طارت!'},
+ en:{irr:(a,b)=>`Irregular! Remember: one ${a}, two ${b}.`,same:(a,b)=>`This word does not change: one ${a}, two ${b}.`,ies:(a,b)=>`Consonant + y → ies: ${a} → ${b}.`,es:(a,b)=>`After s, x, ch, sh add -es: ${a} → ${b}.`,ves:(a,b)=>`f / fe → ves: ${a} → ${b}.`,miss:'The right bubble flew away!'}};
+const game=$('#game'),field=$('#field'),tip=$('#tip');
+[8,22,70,88].forEach((l,i)=>{const w=document.createElement('div');w.className='weed';w.style.cssText=`left:${l}%;height:${60+i*18}px;animation-delay:${-i}s`;game.appendChild(w)});
+let W,H,bubs=[],deck=[],p,pi,last=0,wait=false;
+function size(){const r=game.getBoundingClientRect();W=r.width;H=r.height}addEventListener('resize',size);
+const sayP=()=>G.say([['p'+(pi+1),`one ${p[0]}, two ${p[1]}`]]);
+function round(){field.innerHTML='';bubs=[];wait=false;if(!deck.length)deck=G.shuffle(P.map((_,i)=>i));pi=deck.pop();p=P[pi];
+ $('#ask').innerHTML=`one ${p[0]} → two <b>?</b>`;
+ const words=G.shuffle([p[1],...p[2]]),lanes=G.shuffle([0,1,2]);
+ words.forEach((w,i)=>{const el=document.createElement('div');el.className='bub';el.textContent=w;field.appendChild(el);
+  const b={el,w,ok:w===p[1],x:W*(lanes[i]+.5)/3,bx:0,y:H+60+i*90,ph:Math.random()*6,dead:false};b.bx=b.x;bubs.push(b);
+  el.addEventListener('pointerdown',e=>{e.stopPropagation();tap(b)})})}
+function tap(b){if(b.dead||wait||!G.running)return;b.dead=true;wait=true;
+ if(b.ok){b.el.classList.add('ok','pop');b.el.style.transform+=' scale(1.5)';G.right();G.fx('+10',b.x,b.y,'#fff');G.tip(tip,'');G.praise([['p'+(pi+1),`one ${p[0]}, two ${p[1]}`]]);setTimeout(round,1300)}
+ else{b.el.classList.add('no');miss()}}
+function miss(text){const over=G.wrong();G.tip(tip,(text?text+' ':'')+R[G.lang][p[3]](p[0],p[1]));bubs.forEach(x=>{if(x.ok)x.el.classList.add('ok')});
+ G.oops([['p'+(pi+1),`one ${p[0]}, two ${p[1]}`]]);if(!over)setTimeout(round,3200)}
+function loop(t){if(!G.running)return;requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);last=t;if(wait)return;
+ const sp=55+Math.min(G.done,30)*4;
+ for(const b of bubs){if(b.dead)continue;b.y-=sp*dt;b.ph+=dt*2;b.x=b.bx+Math.sin(b.ph)*14;b.el.style.transform=`translate(${b.x}px,${b.y}px)`;
+  if(b.y<-60){b.dead=true;if(b.ok){wait=true;miss(R[G.lang].miss)}}}}
+G.init({key:'bubbles',title:'Bubble',accent:'Pop',emoji:'🫧',sub:'One child, two… children!',lives:3,
+ how:{ru:'Пузыри с ответами всплывают вверх. Лопни тот, где правильное множественное число!',ar:'الفقاعات طالعة لفوق وعليها إجابات. فرقع الفقاعة اللي فيها الجمع الصح!',en:'Bubbles with answers float up. Pop the one with the right plural!'},
+ audio:P.map((_,i)=>'p'+(i+1)),start(){size();deck=[];G.tip(tip,'');round();last=performance.now();requestAnimationFrame(loop)}});
+}
+</script>
+</body></html>

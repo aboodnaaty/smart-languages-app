@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Memory Cards</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+body{background:#5b2a86}
+#game{background:linear-gradient(#7b3fb0,#4a1f6e)}
+#grid{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:12px;align-content:center}
+.c{aspect-ratio:3/4;border-radius:14px;padding:4px;font-weight:700;font-size:clamp(14px,4.2vw,19px);background:#ffc94a;box-shadow:0 5px 0 #c98f10;display:grid;place-items:center;transition:transform .2s,background .2s;min-height:0}
+.c.up{background:#fff;box-shadow:0 5px 0 #0003;transform:rotateY(0)}
+.c.e{font-size:clamp(30px,9vw,42px)}
+.c.done{background:#c9f5dc;box-shadow:0 5px 0 var(--green)}
+.c:not(.up){color:transparent}.c:not(.up)::after{content:"?";color:#7b3fb0;font-size:30px}
+#msg{color:#fff;text-align:center;padding:0 12px 14px;min-height:30px;font-weight:600}
+</style></head>
+<body>
+<div id="game" class="dark">
+  <div class="card"><small id="lbl">Find the pairs</small><div class="big-t" id="title">Word + picture</div></div>
+  <div id="grid"></div>
+  <div id="msg"></div>
+</div>
+<script src="common.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const WORDS=[['cat','🐱'],['dog','🐶'],['apple','🍎'],['car','🚗'],['house','🏠'],['sun','☀️'],['book','📖'],['fish','🐟'],['tree','🌳'],['bread','🍞'],
+ ['milk','🥛'],['phone','📱'],['chair','🪑'],['cake','🎂'],['star','⭐'],['ball','⚽'],['bird','🐦'],['shoe','👟'],['key','🔑'],['clock','⏰']];
+const LEVELS=[6,8,10];
+const TX={ru:'Найди пары: слово + картинка',ar:'لاقي الأزواج: كلمة + صورة',en:'Find the pairs: word + picture'};
+let lvl,open=[],lock=false,left,moves;
+const grid=$('#grid');
+function build(){const n=LEVELS[lvl];const set=G.shuffle(WORDS.slice()).slice(0,n);open=[];lock=false;left=n;moves=0;
+ $('#title').textContent=TX[G.lang];$('#title').dir=G.dir();$('#msg').textContent='';
+ const cards=G.shuffle(set.flatMap(([w,e])=>[{w,show:w,e:false},{w,show:e,e:true}]));
+ grid.innerHTML='';cards.forEach(c=>{const b=document.createElement('button');b.className='c'+(c.e?' e':'');b.textContent=c.show;b.dataset.w=c.w;b.onclick=()=>flip(b);grid.appendChild(b)});G.hud()}
+function flip(b){if(lock||!G.running||b.classList.contains('up'))return;b.classList.add('up');open.push(b);G.beep(440,.06);
+ if(b.classList.contains('e')===false)G.say([['w_'+b.dataset.w,b.dataset.w]]);
+ if(open.length<2)return;moves++;const[a,c]=open;open=[];
+ if(a.dataset.w===c.dataset.w){a.classList.add('done');c.classList.add('done');G.right(10);left--;
+  setTimeout(()=>G.say([['w_'+a.dataset.w,a.dataset.w]]),300);
+  if(!left){lock=true;G.score+=Math.max(0,LEVELS[lvl]*4-moves)*5;G.hud();G.praise();
+   $('#msg').textContent=`${moves} moves ⭐`;
+   setTimeout(()=>{lvl++;if(lvl>=LEVELS.length)G.end(true);else build()},1800)}}
+ else{lock=true;G.beep(200,.15,'triangle');setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');lock=false},900)}}
+G.init({cert:'Memory Master 🃏',key:'memory',title:'Memory',accent:'Cards',emoji:'🃏',sub:'Match the word and the picture!',lives:0,levelText:()=>'Level '+((lvl||0)+1)+' / 3',
+ how:{ru:'Открывай по две карточки и находи пары: английское слово + картинка. 3 уровня!',ar:'افتح كارتين كارتين ولاقي الأزواج: الكلمة الإنجليزي + الصورة. 3 مستويات!',en:'Turn over two cards at a time and match the English word with its picture. 3 levels!'},
+ audio:WORDS.map(w=>'w_'+w[0]),start(){lvl=0;build()}});
+}
+</script>
+</body></html>

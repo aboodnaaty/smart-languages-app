@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Spot the Mistake</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+body{background:#2a9d8f}
+#game{background:radial-gradient(circle at 50% 30%,#3fc1b0,#1f7a6f)}
+#lens{font-size:54px;text-align:center;margin:10px 0 0}
+#sent{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:14px 12px}
+.w{background:#fff;font-size:24px;font-weight:700;padding:8px 14px;box-shadow:0 5px 0 #0003}
+.w.pick{background:#ffe08a}
+#fixes{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:4px 12px}
+#fixes .opt{min-width:130px}
+</style></head>
+<body>
+<div id="game" class="dark">
+  <div class="card"><small>Spot the mistake 🔍</small><div class="big-t" id="step">&nbsp;</div></div>
+  <div id="lens">🔍</div>
+  <div id="sent"></div>
+  <div id="fixes"></div>
+  <div class="tip" id="tip"></div>
+</div>
+<script src="common.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+// [sentence with a mistake, index of the wrong word, fix, other choices, tip ru, tip ar, tip en]
+const M=[['He have got a car.',1,'has',['haves'],'he / she / it → has got','مع he / she / it نقول has got','he / she / it → has got'],
+ ["She don't like tea.",1,"doesn't",['not'],"he / she / it → doesn't","مع he / she / it نقول doesn't","he / she / it → doesn't"],
+ ['I am go to school now.',2,'going',['goes'],'Сейчас: am / is / are + -ing','الآن: am / is / are + ing','Now: am / is / are + -ing'],
+ ['They is my friends.',1,'are',['am'],'they → are','مع they نقول are','they → are'],
+ ['My foots hurt.',1,'feet',['feets'],'one foot — two feet','one foot — two feet (جمع شاذ)','one foot, two feet'],
+ ['I have three childrens.',3,'children',['child'],'one child — two children (без -s!)','one child — two children (من غير s!)','one child, two children (no -s!)'],
+ ['She work every day.',1,'works',['working'],'he / she / it в Present Simple → +s','مع he / she / it في المضارع البسيط نضيف s','he / she / it in Present Simple → +s'],
+ ['Do she like coffee?',0,'Does',['Is'],'he / she / it → Does','مع he / she / it نقول Does','he / she / it → Does'],
+ ['Call he now!',1,'him',['his'],'После глагола → him','بعد الفعل نقول him','After a verb → him'],
+ ['He can swims.',2,'swim',['swimming'],'После can — глагол без -s','بعد can الفعل من غير s','After can, the verb has no -s'],
+ ['This is a apple.',2,'an',['two'],'Перед гласным звуком → an','قبل الحرف المتحرك (a, e, i, o, u) نقول an','Before a vowel sound → an'],
+ ['Look at she!',2,'her',['hers'],'После at, for, with → her','بعد at, for, with نقول her','After at, for, with → her'],
+ ['We is happy.',1,'are',['am'],'we → are','مع we نقول are','we → are']];
+const TX={ru:['Нажми на слово с ошибкой','Выбери правильное слово'],ar:['اضغط على الكلمة الغلط','اختار الكلمة الصح'],en:['Tap the wrong word','Choose the right word']};
+const split=t=>{const m=t.match(/^(.*?)([.!?]*)$/);return[m[1],m[2]]};
+let deck=[],mi,m,stage,busy;const tip=$('#tip');
+function fixed(){const w=m[0].split(' ');w[m[1]]=m[2]+split(w[m[1]])[1];return w.join(' ')}
+const sayF=()=>[['x'+(mi+1),fixed()]];
+const tipText=()=>m[G.lang==='ru'?4:G.lang==='ar'?5:6];
+function round(){busy=false;stage=0;if(!deck.length)deck=G.shuffle(M.map((_,i)=>i));mi=deck.pop();m=M[mi];
+ $('#step').textContent=TX[G.lang][0];$('#step').dir=G.dir();G.tip(tip,'');$('#fixes').innerHTML='';
+ $('#sent').innerHTML='';m[0].split(' ').forEach((w,i)=>{const b=document.createElement('button');b.className='w';b.textContent=w;b.onclick=()=>tapWord(b,i);$('#sent').appendChild(b)})}
+function fail(){const over=G.wrong();G.tip(tip,'✓ '+fixed()+'  ·  '+tipText());G.oops(sayF());if(!over)setTimeout(round,3800);busy=true}
+function tapWord(b,i){if(busy||stage||!G.running)return;const all=[...$('#sent').children];
+ if(i!==m[1]){b.classList.add('no');all[m[1]].classList.add('ok');return fail()}
+ b.classList.add('pick');stage=1;G.beep(600,.1);$('#step').textContent=TX[G.lang][1];
+ G.shuffle([m[2],...m[3]]).forEach(f=>{const o=document.createElement('button');o.className='opt';o.textContent=f;o.onclick=()=>tapFix(o,f,b);$('#fixes').appendChild(o)})}
+function tapFix(o,f,b){if(busy||!G.running)return;busy=true;
+ if(f===m[2]){o.classList.add('ok');b.textContent=m[2]+split(b.textContent)[1];b.classList.remove('pick');b.classList.add('ok');G.right();G.tip(tip,tipText());G.praise(sayF());setTimeout(round,2600)}
+ else{o.classList.add('no');busy=false;fail()}}
+G.init({key:'mistake',title:'Spot the',accent:'Mistake',emoji:'🔍',sub:'Find it and fix it!',lives:3,
+ how:{ru:'В каждом предложении одна ошибка. Найди её и выбери правильное слово.',ar:'في كل جملة غلطة واحدة. لاقيها واختار الكلمة الصح.',en:'Every sentence has one mistake. Find it, then choose the right word.'},
+ audio:M.map((_,i)=>'x'+(i+1)),start(){deck=[];round()}});
+}
+</script>
+</body></html>

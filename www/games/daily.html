@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Daily Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="common.css">
+<style>
+body{background:#ff6b35}
+#game{background:linear-gradient(160deg,#ffb347,#ff6b35 55%,#e63946)}
+#fire{text-align:center;font-size:64px;line-height:1;margin:6px 0 0}
+#streak{text-align:center;color:#fff;font-weight:700;font-size:18px;margin:4px 0 10px}
+#dots{display:flex;justify-content:center;gap:8px;margin:0 0 10px}
+#dots i{width:16px;height:16px;border-radius:50%;background:#ffffff55}
+#dots i.ok{background:#2bb673}#dots i.no{background:#14213d}#dots i.now{background:#fff}
+#qq{font-size:clamp(20px,5.4vw,25px);font-weight:700}#qq b{color:var(--red)}
+.opts{grid-template-columns:minmax(0,1fr);gap:10px}
+</style></head>
+<body>
+<div id="game" class="dark">
+  <div id="fire">🔥</div><div id="streak"></div>
+  <div id="dots"></div>
+  <div class="card"><small id="kind">Daily challenge</small><div id="qq">&nbsp;</div></div>
+  <div class="opts" id="opts"></div>
+  <div class="tip" id="tip"></div>
+</div>
+<script src="common.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const W='Which is correct?';
+// [question, answer, wrong answers, full sentence]
+const Q=[['Call ___! (Sam)','him',['he','his'],'Call him!'],['___ is my sister.','She',['Her','Hers'],'She is my sister.'],['Look at ___! (Tom and Anna)','them',['they','their'],'Look at them!'],
+ ['This gift is for ___. (I)','me',['I','my'],'This gift is for me.'],['___ love pizza. (we)','We',['Us','Our'],'We love pizza.'],['one child, two ___','children',['childs','childrens'],'one child, two children'],
+ ['one foot, two ___','feet',['foots','feets'],'one foot, two feet'],['one baby, two ___','babies',['babys','babyes'],'one baby, two babies'],['one box, two ___','boxes',['boxs','boxies'],'one box, two boxes'],
+ ['one mouse, two ___','mice',['mouses','mices'],'one mouse, two mice'],['I ___ hungry.','am',['is','are'],'I am hungry.'],['They ___ at home.','are',['is','am'],'They are at home.'],
+ ['She ___ a teacher.','is',['are','am'],'She is a teacher.'],['___ you like tea?','Do',['Does','Are'],'Do you like tea?'],['___ he speak English?','Does',['Do','Is'],'Does he speak English?'],
+ ["She ___ like milk.","doesn't",["don't","isn't"],"She doesn't like milk."],['Look! It ___ raining.','is',['are','am'],'Look! It is raining.'],['We are ___ TV now.','watching',['watch','watches'],'We are watching TV now.'],
+ ['He ___ got a car.','has',['have','is'],'He has got a car.'],['I ___ got two brothers.','have',['has','am'],'I have got two brothers.'],[W,'Where do you live?',['Where you do live?','Where live you?'],'Where do you live?'],
+ [W,'She works every day.',['She every day works.','Works she every day.'],'She works every day.'],[W,'Do you like coffee?',['You do like coffee?','Like you coffee?'],'Do you like coffee?'],
+ ['He can ___.','swim',['swims','swimming'],'He can swim.'],['This is ___ egg.','an',['a','two'],'This is an egg.'],['I ___ from Egypt.','am',['is','are'],'I am from Egypt.'],
+ ['My mother ___ tea every morning.','drinks',['drink','drinking'],'My mother drinks tea every morning.'],['Listen! The baby ___ crying.','is',['are','am'],'Listen! The baby is crying.'],
+ ['one tooth, two ___','teeth',['tooths','teeths'],'one tooth, two teeth'],['one woman, two ___','women',['womans','womens'],'one woman, two women'],['one city, two ___','cities',['citys','cityes'],'one city, two cities'],
+ ['Give ___ the book. (Anna)','her',['she','hers'],'Give her the book.'],['___ are my parents. (they)','They',['Them','Their'],'They are my parents.'],["We ___ like rain.","don't",["doesn't","isn't"],"We don't like rain."],
+ ['___ your brother live here?','Does',['Do','Is'],'Does your brother live here?'],['She has ___ a new phone.','got',['get','gets'],'She has got a new phone.'],['This is ___ orange.','an',['a','two'],'This is an orange.'],
+ [W,'Is she cooking now?',['She is cooking now?','Cooking she is now?'],'Is she cooking now?'],[W,"I don't like coffee.",["I not like coffee.","I like don't coffee."],"I don't like coffee."],
+ ['They are ___ football.','playing',['play','plays'],'They are playing football.']];
+const TX={ru:{d:n=>n?`${n} ${n%10===1&&n%100!==11?'день':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'дня':'дней'} подряд!`:'Начни серию сегодня!',done:'Сегодня уже сыграно ✓ Можно сыграть ещё раз.',res:(c)=>`Сегодня: ${c} / 5`},
+ ar:{d:n=>n?`${n} ${n===1?'يوم':n===2?'يومين':n<=10?'أيام':'يوم'} ورا بعض!`:'ابدأ سلسلتك النهارده!',done:'لعبت النهارده ✓ تقدر تلعب تاني.',res:(c)=>`النهارده: ${c} / 5`},
+ en:{d:n=>n?`${n} day${n>1?'s':''} in a row!`:'Start your streak today!',done:'Played today ✓ You can play again.',res:(c)=>`Today: ${c} / 5`}};
+const getS=()=>{try{return JSON.parse(localStorage.getItem('sl-streak')||'{}')}catch(e){return{}}};
+// the streak counts only if the last day played was today or yesterday
+const live=s=>s.last===G.today()||s.last===G.today(-1)?s.n||0:0;
+function seedPick(){let h=2166136261;for(const c of G.today())h=Math.imul(h^c.charCodeAt(0),16777619);
+ const r=()=>{h|=0;h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const idx=Q.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=r()*(i+1)|0;[idx[i],idx[j]]=[idx[j],idx[i]]}return idx.slice(0,5)}
+let set,n,good,busy;const tip=$('#tip'),opts=$('#opts');
+function showStreak(){$('#streak').textContent=TX[G.lang].d(live(getS()));$('#streak').dir=G.dir()}
+function dots(){$('#dots').innerHTML=set.map((_,i)=>`<i class="${i<n?(dots.r[i]?'ok':'no'):i===n?'now':''}"></i>`).join('')}
+function ask(){busy=false;G.hud();dots();const q=Q[set[n]];G.tip(tip,'');$('#qq').innerHTML=G.esc(q[0]).replace('___','<b>___</b>');opts.innerHTML='';
+ G.shuffle([q[1],...q[2]]).forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>pick(b,o);opts.appendChild(b)})}
+function pick(b,o){if(busy||!G.running)return;busy=true;const qi=set[n],q=Q[qi],ok=o===q[1];dots.r[n]=ok;
+ if(ok){b.classList.add('ok');good++;G.right(20);G.praise([['d'+(qi+1),q[3]]])}
+ else{b.classList.add('no');[...opts.children].find(x=>x.textContent===q[1]).classList.add('ok');G.wrong();G.tip(tip,'✓ '+q[3]);G.oops([['d'+(qi+1),q[3]]])}
+ n++;setTimeout(()=>n<5?ask():finish(),ok?1800:3200)}
+function finish(){dots();const s=getS(),t=G.today();
+ if(s.last!==t){s.n=s.last===G.today(-1)?(s.n||0)+1:1;s.last=t}s.best=Math.max(s.best||0,s.n);s.today=Math.max(s.last===t&&s.today||0,good);
+ try{localStorage.setItem('sl-streak',JSON.stringify(s))}catch(e){}showStreak();G.end(good===5)}
+G.init({key:'daily',title:'Daily',accent:'Challenge',emoji:'🔥',sub:'5 new questions every day',lives:0,
+ levelText:()=>set?Math.min(n+1,5)+' / 5':'1 / 5',
+ endTitle:win=>`${G.esc(TX[G.lang].res(good))} ${win?'🏆':'⭐'}<br><span style="font-size:24px">🔥 ${G.esc(TX[G.lang].d(live(getS())))}</span>`,
+ how:{ru:'Каждый день — 5 новых вопросов из всех уроков. Играй каждый день, и твоя серия 🔥 будет расти!',ar:'كل يوم 5 أسئلة جديدة من كل الدروس. العب كل يوم وسلسلتك 🔥 هتكبر!',en:'Every day brings 5 new questions from all the lessons. Play every day to grow your 🔥 streak!'},
+ audio:Q.map((_,i)=>'d'+(i+1)),start(){set=seedPick();n=0;good=0;dots.r=[];showStreak();ask()}});
+showStreak();
+if(getS().last===G.today()){const p=document.createElement('p');p.className='sub';p.textContent=TX[G.lang].done;p.dir=G.dir();document.querySelector('#start .how').after(p)}
+}
+</script>
+</body></html>
