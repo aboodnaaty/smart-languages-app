@@ -15,7 +15,14 @@ G.actx=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if
 G.beep=(f,d,type)=>{if(muted)return;const a=G.actx();if(!a)return;try{const o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.value=.1;
  o.connect(g);g.connect(a.destination);o.start();g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.stop(a.currentTime+d)}catch(e){}};
 const bufs={};
-G.load=names=>names.forEach(async n=>{try{const r=await fetch('audio/'+n+'.mp3');if(!r.ok)return;const a=G.actx();if(!a)return;bufs[n]=await a.decodeAudioData(await r.arrayBuffer())}catch(e){}});
+const miss=new Set(),pend={};
+// each game has one voice pack (audio/pack_<game>.json: name → mp3 as base64); single mp3 files still work
+const GAME=(location.pathname.split('/').pop()||'').replace('.html','');
+let packP=null;const pack=()=>packP||(packP=fetch('audio/pack_'+GAME+'.json').then(r=>r.ok?r.json():{}).catch(()=>({})));
+const b64=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer};
+const loadOne=n=>pend[n]||(pend[n]=(async()=>{try{const P=await pack();if(P[n]){const a=G.actx();if(!a){miss.add(n);return}bufs[n]=await a.decodeAudioData(b64(P[n]));return}
+ const r=await fetch('audio/'+n+'.mp3');if(!r.ok){miss.add(n);return}const a=G.actx();if(!a){miss.add(n);return}bufs[n]=await a.decodeAudioData(await r.arrayBuffer())}catch(e){miss.add(n)}})());
+G.load=names=>names.forEach(loadOne);
 let voice=null;
 function pickVoice(){try{const v=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
  voice=v.find(v=>/female|samantha|karen|serena|moira|zira/i.test(v.name))||v.find(v=>/en-GB/i.test(v.lang))||v[0]||null}catch(e){}}
@@ -31,7 +38,12 @@ function speakText(text){const N=nativeTTS();
   // Chrome on Android can stay silent after cancel() or when paused; resume and speak again if nothing starts
   ss.resume();ss.speak(u);setTimeout(()=>{if(!ss.speaking&&!ss.pending){try{ss.cancel();ss.speak(new SpeechSynthesisUtterance(text))}catch(e){}}},700)}catch(e){}}
 // parts: [[fileName, text], ...] played one after another
-G.say=parts=>{if(muted)return;G.stop();const a=G.actx();let t=a?a.currentTime+.05:0,tts=[];
+let sayTok=0;
+G.say=async parts=>{if(muted)return;G.stop();const tok=++sayTok;
+ // a word that was not loaded yet (e.g. a lesson card) is fetched now, at most ~1.2 s, before falling back to the device voice
+ const need=parts.filter(([f])=>!bufs[f]&&!miss.has(f)).map(([f])=>loadOne(f));
+ if(need.length)await Promise.race([Promise.all(need),new Promise(r=>setTimeout(r,1200))]);
+ if(tok!==sayTok)return;const a=G.actx();let t=a?a.currentTime+.05:0,tts=[];
  for(const[f,txt]of parts){if(bufs[f]&&a){const s=a.createBufferSource();s.buffer=bufs[f];s.connect(a.destination);s.start(t);src=s;t+=bufs[f].duration+.25}else tts.push(txt)}
  if(tts.length){const text=tts.join(' '),d=a?Math.max(0,(t-a.currentTime)*1000):0;if(d>60)timer=setTimeout(()=>speakText(text),d);else speakText(text)}};
 const PRAISE=['Bravo!','Great job!','Excellent!','Well done!'],OOPS=['Oops! Listen.','Not quite. Listen.'];
