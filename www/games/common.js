@@ -21,12 +21,19 @@ function pickVoice(){try{const v=speechSynthesis.getVoices().filter(v=>/^en/i.te
  voice=v.find(v=>/female|samantha|karen|serena|moira|zira/i.test(v.name))||v.find(v=>/en-GB/i.test(v.lang))||v[0]||null}catch(e){}}
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
 let src=null,timer=0;
-G.stop=()=>{clearTimeout(timer);try{src&&src.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}};
+// In the Android app the games run in a frame: the phone's own voice is reached through the app (Capacitor) of this or the parent page.
+const nativeTTS=()=>{try{const C=window.Capacitor||(window.parent&&window.parent.Capacitor);return C&&C.Plugins&&C.Plugins.TextToSpeech}catch(e){return null}};
+G.stop=()=>{clearTimeout(timer);try{src&&src.stop()}catch(e){}const N=nativeTTS();if(N){try{N.stop().catch(()=>{})}catch(e){}}
+ try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}};
+function speakText(text){const N=nativeTTS();
+ if(N){try{N.speak({text,lang:'en-GB',rate:.9,pitch:1.05,volume:1,category:'playback'}).catch(()=>{})}catch(e){}return}
+ try{const ss=speechSynthesis;const u=new SpeechSynthesisUtterance(text);u.lang='en-GB';if(voice)u.voice=voice;u.rate=.88;u.pitch=1.1;
+  // Chrome on Android can stay silent after cancel() or when paused; resume and speak again if nothing starts
+  ss.resume();ss.speak(u);setTimeout(()=>{if(!ss.speaking&&!ss.pending){try{ss.cancel();ss.speak(new SpeechSynthesisUtterance(text))}catch(e){}}},700)}catch(e){}}
 // parts: [[fileName, text], ...] played one after another
 G.say=parts=>{if(muted)return;G.stop();const a=G.actx();let t=a?a.currentTime+.05:0,tts=[];
  for(const[f,txt]of parts){if(bufs[f]&&a){const s=a.createBufferSource();s.buffer=bufs[f];s.connect(a.destination);s.start(t);src=s;t+=bufs[f].duration+.25}else tts.push(txt)}
- if(tts.length){try{const u=new SpeechSynthesisUtterance(tts.join(' '));u.lang='en-GB';if(voice)u.voice=voice;u.rate=.88;u.pitch=1.1;
-  timer=setTimeout(()=>speechSynthesis.speak(u),a?Math.max(0,(t-a.currentTime)*1000):0)}catch(e){}}};
+ if(tts.length){const text=tts.join(' '),d=a?Math.max(0,(t-a.currentTime)*1000):0;if(d>60)timer=setTimeout(()=>speakText(text),d);else speakText(text)}};
 const PRAISE=['Bravo!','Great job!','Excellent!','Well done!'],OOPS=['Oops! Listen.','Not quite. Listen.'];
 G.praise=(more=[])=>{const i=Math.random()*4|0;G.say([['bravo'+(i+1),PRAISE[i]],...more])};
 G.oops=(more=[])=>{const i=Math.random()*2|0;G.say([['oops'+(i+1),OOPS[i]],...more])};
@@ -107,7 +114,7 @@ G.init=cfg=>{
  ['#home','#home2','#home3'].forEach(s=>$(s).onclick=home);
  let loaded=false;
  const start=()=>{G.actx();if(!loaded){loaded=true;G.load(['bravo1','bravo2','bravo3','bravo4','oops1','oops2','win'].concat(cfg.audio||[]));
-   try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}}
+   if(!nativeTTS()){try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}}
   G.stop();G.lives=cfg.lives||0;G.score=0;G.done=0;G.hud();document.querySelectorAll('.screen').forEach(s=>s.hidden=true);G.running=true;cfg.start()};
  $('#play').onclick=start;$('#again').onclick=start;G.hud();
 };
