@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Smart Languages Games</title>
-<meta name="claude:search" content="A games hub for English learners with eleven colourful mini-games built from one channel's own episodes and shorts: an episode quiz, animals and toys worksheets, a days of the week and free time worksheet, pronoun snowballs, square or box, a Dubai present continuous sentence builder, a shopping conveyor belt, a café dialogue, fixing common mistakes, a king and prince rule game and a grammar boss battle. Players pick Russian, Arabic or English explanations and see their best score for each game.">
+<meta name="claude:search" content="A games hub for English learners with twelve colourful mini-games built from one channel's own episodes and shorts: an episode quiz, animals and toys worksheets, a days of the week and free time worksheet, a ten words picture dictionary, pronoun snowballs, square or box, a Dubai present continuous sentence builder, a shopping conveyor belt, a café dialogue, fixing common mistakes, a king and prince rule game and a grammar boss battle. Players pick Russian, Arabic or English explanations and see their best score for each game.">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+Arabic:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--ink:#14213d;--gold:#ffc94a;--red:#e63946}
@@ -88,6 +88,7 @@ const GAMES=[
  ['episodes','🎬','Episode Quiz','#7a1630',{ru:'Вопросы из наших выпусков',ar:'أسئلة من حلقات القناة',en:'Questions from our episodes'}],
  ['practice','🧸','Animals and Toys','#0d7377',{ru:'Наши рабочие листы',ar:'أوراق الشغل بتاعتنا',en:'Our worksheets'}],
  ['days','📅','Days, Hobby, Free Time, Everybody','#e76f51',{ru:'Рабочий лист: дни недели и свободное время',ar:'ورقة شغل: أيام الأسبوع ووقت الفراغ',en:'Worksheet: days of the week and free time'}],
+ ['ten','🔟','Ten Words','#2a9d8f',{ru:'Рабочий лист: 10 слов с картинками',ar:'ورقة شغل: 10 كلمات بالصور',en:'Worksheet: 10 words with pictures'}],
  ['snowball','🎄','Snowball Pronouns','#1d3570',{ru:'he или him? Лови снежки',ar:'he ولا him؟ التقط كرات التلج',en:'he or him? Catch the snowballs'}],
  ['squarebox','📦','Square or Box?','#8a1f3c',{ru:'I или ME? Квадрат или коробка',ar:'I ولا ME؟ المربع ولا الصندوق',en:'I or ME? Square or box'}],
  ['dubai','🌴','Dubai Now!','#e76f51',{ru:'Выпуск: Present Continuous в Дубае',ar:'حلقة: Present Continuous في دبي',en:'Episode: Present Continuous in Dubai'}],
@@ -102,7 +103,7 @@ const TX={ru:['Играй, учись и тренируй английский �
 const TN={episodes:{ru:'Викторина по выпускам',ar:'مسابقة الحلقات'},practice:{ru:'Животные и игрушки',ar:'الحيوانات واللعب'},snowball:{ru:'Снежки и местоимения',ar:'كرات التلج والضمائر'},
  squarebox:{ru:'Квадрат или коробка?',ar:'مربع ولا صندوق؟'},train:{ru:'Поезд слов',ar:'قطر الكلمات'},bubbles:{ru:'Лопни пузырь',ar:'فرقع الفقاعة'},
  memory:{ru:'Карточки на память',ar:'كروت الذاكرة'},listen:{ru:'Слушай и выбирай',ar:'اسمع واختار'},mistake:{ru:'Найди ошибку',ar:'لاقي الغلطة'},
- basket:{ru:'Наполни корзину',ar:'املا السلة'},riddle:{ru:'Кто я?',ar:'أنا مين؟'},boss:{ru:'Босс грамматики',ar:'وحش القواعد'},daily:{ru:'Задание дня',ar:'تحدي اليوم'},days:{ru:'Дни, хобби, свободное время, все',ar:'الأيام، الهواية، وقت الفراغ، الكل'},dubai:{ru:'Дубай сейчас!',ar:'دبي دلوقتي!'},shopping:{ru:'Лента покупок',ar:'سير التسوق'},coffee:{ru:'Разговор за кофе',ar:'دردشة القهوة'},stopsay:{ru:'Не говори так!',ar:'بطّل تقول كده!'},kingprince:{ru:'Король или принц?',ar:'الملك ولا الأمير؟'}};
+ basket:{ru:'Наполни корзину',ar:'املا السلة'},riddle:{ru:'Кто я?',ar:'أنا مين؟'},boss:{ru:'Босс грамматики',ar:'وحش القواعد'},daily:{ru:'Задание дня',ar:'تحدي اليوم'},ten:{ru:'Десять слов',ar:'عشر كلمات'},days:{ru:'Дни, хобби, свободное время, все',ar:'الأيام، الهواية، وقت الفراغ، الكل'},dubai:{ru:'Дубай сейчас!',ar:'دبي دلوقتي!'},shopping:{ru:'Лента покупок',ar:'سير التسوق'},coffee:{ru:'Разговор за кофе',ar:'دردشة القهوة'},stopsay:{ru:'Не говори так!',ar:'بطّل تقول كده!'},kingprince:{ru:'Король или принц?',ar:'الملك ولا الأمير؟'}};
 const DT={ru:['Задание дня','Сделано сегодня ✓','5 новых вопросов ждут тебя!',n=>`🔥 ${n} подряд · `],
  ar:['تحدي اليوم','خلّصته النهارده ✓','5 أسئلة جديدة مستنياك!',n=>`🔥 ${n} ورا بعض · `],
  en:['Daily challenge','Done today ✓','5 new questions are waiting!',n=>`🔥 ${n} in a row · `]};
